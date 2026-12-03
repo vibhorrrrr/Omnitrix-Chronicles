@@ -167,8 +167,8 @@ For developers and reviewers — the decisions behind the code:
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone <this-repo-url>
-cd <repo-folder>
+git clone https://github.com/vibhorrrrr/Omnitrix-Chronicles.git
+cd Omnitrix-Chronicles
 cp .env.example .env
 # open .env and set AUTH_SECRET to any long random string, e.g. the output of:
 #   openssl rand -base64 32
