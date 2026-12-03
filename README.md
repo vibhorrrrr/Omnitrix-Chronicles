@@ -7,6 +7,7 @@
 Think **Dungeons & Dragons** meets **alien transformations**, played with friends in your browser.
 
 ![Status](https://img.shields.io/badge/status-Phase%201%20of%206%20complete-22d3ee)
+[![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-35%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
