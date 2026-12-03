@@ -97,9 +97,9 @@ All foreign keys are indexed; campaign-scoped tables index `campaign_id`.
 | 5 GM tools | GM dashboard, encounters, quests, NPCs, rewards | |
 | 6 Polish | responsive pass, error handling, security review, demo campaign, docs | |
 
-## Open questions
+## Content & naming
 
-- **Licensing of franchise names.** The spec's starter roster (Heatblast, Four Arms, XLR8, Diamondhead)
-  and the name "Omnitrix" are trademarks of Cartoon Network / Warner Bros. Discovery. They cannot be
-  relicensed under MIT. Recommendation: ship original aliens with equivalent roles (fire / brute /
-  speed / crystal) and an original project name before public release.
+This is an unofficial, non-commercial Ben 10 fan project. The starter roster uses the original
+Ben 10 aliens (Heatblast, Four Arms, XLR8, Diamondhead). Franchise names and characters belong to
+Cartoon Network / Warner Bros. Discovery and are not covered by the MIT license, which applies to
+the original code only.

@@ -4,7 +4,7 @@
 
 ### An open-source, browser-based multiplayer tabletop RPG — roll the dice, become the alien.
 
-Think **Dungeons & Dragons** meets **alien transformations**, played with friends in your browser.
+Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
 
 ![Status](https://img.shields.io/badge/status-Phase%201%20of%206%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
@@ -44,9 +44,9 @@ Tabletop role-playing games like *Dungeons & Dragons* are played around a table:
 **Game Master** — tells a story, and the other players decide what their characters do. Dice decide
 whether those actions succeed.
 
-**Omnitrix Chronicles brings that experience to the browser**, with a twist: every player carries an
-alien-transformation device. In the middle of a fight you can turn into a fire-throwing alien, a
-four-armed brawler or a super-fast speedster — each with its own strengths, weaknesses and energy cost.
+**Omnitrix Chronicles brings that experience to the browser**, with a *Ben 10* twist: every player wears an
+Omnitrix. In the middle of a fight you can slam it and become **Heatblast**, **Four Arms**, **XLR8** or
+**Diamondhead** — each with its own strengths, weaknesses, abilities and energy cost.
 
 - 🧑‍🤝‍🧑 **Play with friends** — one Game Master and 2–5 players share a live campaign.
 - 🎲 **Fair dice** — every roll happens on the server, so nobody can cheat, and everyone sees the result.
@@ -272,10 +272,10 @@ UI, validate every input on the server, and add tests with every change.
 
 ---
 
-## 📄 License & disclaimer
+## 📄 License & fan-project disclaimer
 
 Original code is released under the [MIT License](LICENSE).
 
-This is a non-commercial fan project inspired by tabletop RPGs and the *Ben 10* franchise. *Ben 10*,
+This is an **unofficial, non-commercial fan project** inspired by tabletop RPGs and the *Ben 10* franchise. *Ben 10*,
 *Omnitrix* and related names are trademarks of Cartoon Network / Warner Bros. Discovery; they are not
 covered by the MIT license, and this project is not affiliated with or endorsed by them.
