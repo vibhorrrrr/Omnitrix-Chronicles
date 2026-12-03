@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-omnitrix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omnitrix_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-omnitrix}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot job that applies Prisma migrations before the web app starts.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: build
+    command: ["npm", "run", "db:deploy"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-omnitrix}:${POSTGRES_PASSWORD:-omnitrix_dev_password}@db:5432/${POSTGRES_DB:-omnitrix}
+    profiles: ["app"]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-omnitrix}:${POSTGRES_PASSWORD:-omnitrix_dev_password}@db:5432/${POSTGRES_DB:-omnitrix}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET must be set in .env}
+      AUTH_TRUST_HOST: "true"
+    ports:
+      - "3000:3000"
+    profiles: ["app"]
+
+volumes:
+  pgdata:
