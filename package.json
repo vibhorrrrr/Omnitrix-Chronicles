@@ -1,0 +1,27 @@
+{
+  "name": "omnitrix-chronicles",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "database"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @omnitrix/web",
+    "build": "npm run db:generate && npm run build -w @omnitrix/web",
+    "start": "npm run start -w @omnitrix/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose up -d db",
+    "db:generate": "npm run generate -w @omnitrix/database",
+    "db:migrate": "npm run migrate:dev -w @omnitrix/database",
+    "db:deploy": "npm run migrate:deploy -w @omnitrix/database",
+    "db:seed": "npm run seed -w @omnitrix/web",
+    "test:e2e": "node tests/e2e/smoke.mjs"
+  }
+}

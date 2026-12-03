@@ -1,0 +1,280 @@
+<div align="center">
+
+# 🟢 Omnitrix Chronicles
+
+### An open-source, browser-based multiplayer tabletop RPG — roll the dice, become the alien.
+
+Think **Dungeons & Dragons** meets **alien transformations**, played with friends in your browser.
+
+![Status](https://img.shields.io/badge/status-Phase%201%20of%206%20complete-22d3ee)
+![Tests](https://img.shields.io/badge/tests-35%20passing%20%2B%209--step%20E2E-4ade80)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+<img src="docs/screenshots/landing.png" alt="Landing page" width="900" />
+
+</div>
+
+---
+
+## 📖 Table of contents
+
+- [What is this? (plain English)](#-what-is-this-plain-english)
+- [Screenshots](#-screenshots)
+- [What works today](#-what-works-today)
+- [How it works](#-how-it-works)
+- [Tech stack](#-tech-stack)
+- [Engineering highlights](#-engineering-highlights)
+- [Run it yourself](#-run-it-yourself)
+- [Testing](#-testing)
+- [Project structure](#-project-structure)
+- [Roadmap](#-roadmap)
+- [Contributing](#-contributing)
+- [License & disclaimer](#-license--disclaimer)
+
+---
+
+## 🎲 What is this? (plain English)
+
+Tabletop role-playing games like *Dungeons & Dragons* are played around a table: one person — the
+**Game Master** — tells a story, and the other players decide what their characters do. Dice decide
+whether those actions succeed.
+
+**Omnitrix Chronicles brings that experience to the browser**, with a twist: every player carries an
+alien-transformation device. In the middle of a fight you can turn into a fire-throwing alien, a
+four-armed brawler or a super-fast speedster — each with its own strengths, weaknesses and energy cost.
+
+- 🧑‍🤝‍🧑 **Play with friends** — one Game Master and 2–5 players share a live campaign.
+- 🎲 **Fair dice** — every roll happens on the server, so nobody can cheat, and everyone sees the result.
+- 👽 **Transform** — unlock alien forms and choose the right one for each situation.
+- 📜 **Tell a story together** — quests, enemies and narration controlled by the Game Master.
+- 🧩 **Built for the community** — new aliens, enemies and quests are plain data files anyone can add.
+
+> **Current stage:** the foundation is finished — accounts, login, the dashboard, the database and
+> one-command Docker setup. Gameplay systems are being built phase by phase (see [Roadmap](#-roadmap)).
+
+---
+
+## 📸 Screenshots
+
+| Landing page | Create account |
+|---|---|
+| <img src="docs/screenshots/landing.png" width="440" /> | <img src="docs/screenshots/register.png" width="440" /> |
+
+| Log in | Mobile |
+|---|---|
+| <img src="docs/screenshots/login.png" width="440" /> | <img src="docs/screenshots/landing-mobile.png" width="200" /> |
+
+Design language: dark navy and charcoal panels, cyan and green "holographic" accents, futuristic
+Orbitron headings — readable first, flashy second.
+
+---
+
+## ✅ What works today
+
+| Feature | Details |
+|---|---|
+| **Sign up** | Email + username + password, validated on the server. Clear error messages per field. |
+| **Log in / log out** | Secure session cookie, 7-day sessions, redirects to the dashboard. |
+| **Protected dashboard** | Only for signed-in users; re-checks the account still exists on every visit. |
+| **Works without JavaScript** | Forms submit even with JS disabled (progressive enhancement). |
+| **Admin accounts** | Created via a seed command — never through public sign-up. |
+| **Health check** | `GET /api/health` reports whether the app can reach the database. |
+| **One-command deploy** | `docker compose --profile app up` starts database → migrations → web app. |
+
+---
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    B["🌐 Browser<br/>(React UI)"] -- "forms / server actions" --> W
+    subgraph W["Next.js app (apps/web)"]
+      UI["Pages & components"] --> SA["Server actions<br/>+ API routes"]
+      SA --> AUTH["Auth.js<br/>(JWT session)"]
+      SA --> SVC["Server logic<br/>src/server/*"]
+    end
+    SVC -- "validate" --> ZOD["Shared Zod schemas<br/>packages/shared-types"]
+    SVC -- "Prisma ORM" --> DB[("PostgreSQL")]
+    UI -. "same schemas for<br/>instant feedback" .-> ZOD
+```
+
+**The golden rule: the server is the referee.** The browser only *asks* to do things ("register me",
+"attack that enemy"). The server checks the request, rolls the dice, does the maths and saves the
+result. That makes cheating impossible and keeps every player's view consistent.
+
+The code is split into three layers so each part stays small and testable:
+
+1. **Game rules** — pure TypeScript packages with no database or UI (dice, combat, characters). *Coming in phases 2–3.*
+2. **Application logic** — `apps/web/src/server`: loads data, applies rules, saves results.
+3. **User interface** — React components that only display state and send requests.
+
+More detail: [docs/architecture.md](docs/architecture.md).
+
+---
+
+## 🧰 Tech stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend & API | **Next.js 16** (App Router, React 19, Server Actions) | One codebase for UI and backend endpoints |
+| Language | **TypeScript** (strict mode) | Catch bugs before running the code |
+| Styling | **Tailwind CSS 4** + shadcn-style components | Consistent design tokens, small reusable components |
+| Auth | **Auth.js v5** (credentials, JWT) | Battle-tested session handling |
+| Database | **PostgreSQL 17** | Reliable relational storage for game state |
+| ORM | **Prisma 7** (pg driver adapter) | Type-safe queries and versioned migrations |
+| Validation | **Zod 4** | One set of rules shared by browser and server |
+| Testing | **Vitest** + custom E2E smoke test | Fast unit & real-database integration tests |
+| DevOps | **Docker Compose**, multi-stage Dockerfile | Run the whole stack with one command |
+| Realtime *(Phase 4)* | **Socket.IO** | Live chat, dice announcements, combat updates |
+
+---
+
+## 🛡️ Engineering highlights
+
+For developers and reviewers — the decisions behind the code:
+
+- **Server-authoritative design.** Game-relevant values (dice, damage, XP, energy, inventory) will
+  never be trusted from the client. Phase 1 applies the same rule to auth: every form is re-validated
+  server-side with the same Zod schema the UI uses.
+- **Password security without extra dependencies.** Node's built-in `scrypt` (N=16384, r=8, p=1,
+  random 16-byte salt) with `timingSafeEqual` comparison. Unknown emails still run a dummy hash so
+  response time does not reveal which emails are registered.
+- **Race-safe uniqueness.** Emails and usernames are unique *case-insensitively*, enforced by database
+  constraints — tested with two simultaneous registrations for the same account.
+- **No privilege escalation.** Public sign-up can never create an admin, even if a `role` field is
+  injected into the request (covered by a test).
+- **Real-database integration tests.** Tests run against an isolated `omnitrix_test` PostgreSQL
+  database with migrations applied — no mocked persistence.
+- **Black-box E2E test.** `tests/e2e/smoke.mjs` drives the real HTML forms over HTTP exactly as a
+  no-JS browser would, verified against both a local build and the Docker stack.
+- **Monorepo with clear boundaries.** npm workspaces: `apps/web`, `database`, `packages/shared-types`,
+  with engine packages added per phase. Content (aliens, quests…) is data, separate from engine code.
+- **Production Docker image.** Multi-stage build, Next.js standalone output, runs as non-root `node`
+  user; a one-shot `migrate` service applies migrations before the app starts.
+- **Secrets stay server-side.** `.env` is git-ignored; server-only modules import `server-only` so
+  they can never be bundled into browser code.
+
+---
+
+## 🚀 Run it yourself
+
+### Option A — Docker only (easiest)
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+git clone <this-repo-url>
+cd <repo-folder>
+cp .env.example .env
+# open .env and set AUTH_SECRET to any long random string, e.g. the output of:
+#   openssl rand -base64 32
+docker compose --profile app up --build
+```
+
+Open **http://localhost:3000**, create an account, and you're in.
+
+### Option B — Local development (hot reload)
+
+You need **Node.js 20.19+** and **Docker** (for the database).
+
+```bash
+cp .env.example .env        # set AUTH_SECRET
+npm install
+npm run db:up               # start PostgreSQL in Docker
+npm run db:generate         # generate the Prisma client
+npm run db:deploy           # create the tables
+npm run dev                 # http://localhost:3000
+```
+
+Optional admin account: fill in `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` in
+`.env`, then run `npm run db:seed`.
+
+### Useful commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` / `npm start` | Production build / run it |
+| `npm run typecheck` | Type-check every workspace |
+| `npm test` | Unit + integration tests (database must be running) |
+| `npm run test:e2e -- http://localhost:3000` | End-to-end smoke test against a running app |
+| `npm run db:migrate -- --name <change>` | Create a new database migration |
+| `npm run db:seed` | Create / promote the admin account |
+
+---
+
+## 🧪 Testing
+
+| Suite | Count | What it covers |
+|---|---|---|
+| Validation schemas | 12 | Email normalisation, username/password rules, login shape |
+| Password hashing | 8 | Correct/incorrect passwords, unique salts, malformed hashes |
+| Registration & login *(real DB)* | 10 | Hashing, duplicates, case-insensitivity, concurrent sign-ups, unknown users |
+| Admin seeding *(real DB)* | 5 | Idempotency, promotion, no admin via public sign-up |
+| E2E smoke test | 9 steps | Health → landing → access control → register → dashboard → login flows |
+
+```bash
+npm run db:up && npm test
+```
+
+---
+
+## 🗂️ Project structure
+
+```text
+.
+├── apps/
+│   ├── web/                  # Next.js app — UI, server actions, auth, API routes
+│   │   ├── src/app/          #   pages: landing, (auth)/login|register, (app)/dashboard, api/*
+│   │   ├── src/components/   #   small reusable UI components
+│   │   ├── src/server/       #   application logic (auth services, session guard)
+│   │   └── Dockerfile
+│   └── server/               # Socket.IO realtime server (Phase 4)
+├── packages/
+│   └── shared-types/         # Zod schemas + types shared by browser and server
+├── database/
+│   ├── schema/               # Prisma schema
+│   ├── migrations/           # versioned SQL migrations
+│   └── src/                  # Prisma client factory
+├── content/                  # data-driven aliens, abilities, enemies, quests, campaigns
+├── docs/                     # architecture, API reference, game mechanics, full spec
+├── tests/e2e/                # black-box smoke test
+└── docker-compose.yml        # db + migrate + web
+```
+
+---
+
+## 🗺️ Roadmap
+
+| Phase | What it adds | Status |
+|---|---|---|
+| **1. Foundation** | Monorepo, auth, landing page, dashboard, database, Docker | ✅ Done |
+| **2. Characters & aliens** | Character creation & sheets, stats, alien definitions, transformations, inventory | 🔜 Next |
+| **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | ⏳ Planned |
+| **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | ⏳ Planned |
+| **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | ⏳ Planned |
+| **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | ⏳ Planned |
+
+The full design blueprint lives in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome — new mechanics, content, tests and docs. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md): run `npm run typecheck` and `npm test`, keep game rules out of the
+UI, validate every input on the server, and add tests with every change.
+
+---
+
+## 📄 License & disclaimer
+
+Original code is released under the [MIT License](LICENSE).
+
+This is a non-commercial fan project inspired by tabletop RPGs and the *Ben 10* franchise. *Ben 10*,
+*Omnitrix* and related names are trademarks of Cartoon Network / Warner Bros. Discovery; they are not
+covered by the MIT license, and this project is not affiliated with or endorsed by them.

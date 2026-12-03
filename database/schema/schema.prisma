@@ -1,0 +1,33 @@
+// Omnitrix Chronicles — Prisma schema.
+// Phase 1 contains only identity/auth tables. Later phases add characters,
+// aliens, campaigns, encounters, etc. (see docs/architecture.md §Database).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Platform-wide role. Campaign roles (GM / player) live on campaign memberships (Phase 4).
+enum PlatformRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String       @id @default(cuid())
+  /// Always stored lower-cased.
+  email        String       @unique
+  /// Public handle, 3–24 chars, [a-zA-Z0-9_]. Uniqueness is case-insensitive via usernameLower.
+  username     String
+  usernameLower String      @unique @map("username_lower")
+  passwordHash String       @map("password_hash")
+  role         PlatformRole @default(USER)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@map("users")
+}
