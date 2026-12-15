@@ -6,9 +6,9 @@
 
 Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
 
-![Status](https://img.shields.io/badge/status-Phase%201%20of%206%20complete-22d3ee)
+![Status](https://img.shields.io/badge/status-Phase%202%20of%206%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-35%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-63%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
@@ -83,6 +83,10 @@ Orbitron headings — readable first, flashy second.
 | **Protected dashboard** | Only for signed-in users; re-checks the account still exists on every visit. |
 | **Works without JavaScript** | Forms submit even with JS disabled (progressive enhancement). |
 | **Admin accounts** | Created via a seed command — never through public sign-up. |
+| **Characters** | Up to 5 heroes per account, point-buy attributes with a live preview, derived HP and energy, all re-validated on the server. |
+| **Alien transformations** | Heatblast, Four Arms, XLR8 and Diamondhead with 2–3 abilities each. Transforming spends Omnitrix energy in a transaction, so it can't be double-spent; alien stats replace human stats until you revert. |
+| **Character sheet & inventory** | Vitals, XP progress, DNA unlocks by level, consumables that restore HP or energy, and one equipped item per slot. |
+| **Data-driven content** | Aliens, items and character rules live as JSON in `content/`, validated with Zod at build time. |
 | **Health check** | `GET /api/health` reports whether the app can reach the database. |
 | **One-command deploy** | `docker compose --profile app up` starts database → migrations → web app. |
 
@@ -254,8 +258,8 @@ npm run db:up && npm test
 | Phase | What it adds | Status |
 |---|---|---|
 | **1. Foundation** | Monorepo, auth, landing page, dashboard, database, Docker | ✅ Done |
-| **2. Characters & aliens** | Character creation & sheets, stats, alien definitions, transformations, inventory | 🔜 Next |
-| **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | ⏳ Planned |
+| **2. Characters & aliens** | Character creation & sheets, stats, alien definitions, transformations, inventory | ✅ Done |
+| **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | 🔜 Next |
 | **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | ⏳ Planned |
 | **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | ⏳ Planned |
 | **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | ⏳ Planned |

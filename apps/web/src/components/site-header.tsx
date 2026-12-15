@@ -21,6 +21,12 @@ export async function SiteHeader() {
               <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Dashboard
               </Link>
+              <Link href="/characters" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Characters
+              </Link>
+              <Link href="/aliens" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Aliens
+              </Link>
               <form action={signOutAction}>
                 <Button variant="secondary" size="sm" type="submit">
                   Sign out
