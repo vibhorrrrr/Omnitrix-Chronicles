@@ -1,6 +1,7 @@
 // Omnitrix Chronicles — Prisma schema.
-// Phase 1 contains only identity/auth tables. Later phases add characters,
-// aliens, campaigns, encounters, etc. (see docs/architecture.md §Database).
+// Phase 1: identity/auth. Phase 2: characters, unlocked aliens, inventory.
+// Game content (alien and item definitions) lives in /content as validated
+// JSON; tables store only per-character state and reference content by id.
 
 generator client {
   provider = "prisma-client"
@@ -28,6 +29,64 @@ model User {
   role         PlatformRole @default(USER)
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
+  characters   Character[]
 
   @@map("users")
+}
+
+model Character {
+  id            String           @id @default(cuid())
+  userId        String           @map("user_id")
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  avatar        String
+  level         Int              @default(1)
+  xp            Int              @default(0)
+  hp            Int
+  energy        Int
+  /// Human-form stats (base stats + point-buy allocation + level-up points).
+  strength      Int
+  agility       Int
+  intelligence  Int
+  defence       Int
+  luck          Int
+  /// Content id of the active alien form, or null in human form.
+  activeAlienId String?          @map("active_alien_id")
+  /// Rounds spent in the current form; the Omnitrix times out at the alien's maxRounds.
+  formRounds    Int              @default(0) @map("form_rounds")
+  aliens        CharacterAlien[]
+  items         InventoryItem[]
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("characters")
+}
+
+/// An alien whose DNA a character has unlocked, with its persistent upgrade progress.
+model CharacterAlien {
+  characterId String    @map("character_id")
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  alienId     String    @map("alien_id")
+  level       Int       @default(1)
+  xp          Int       @default(0)
+  unlockedAt  DateTime  @default(now()) @map("unlocked_at")
+
+  @@id([characterId, alienId])
+  @@map("character_aliens")
+}
+
+model InventoryItem {
+  id          String    @id @default(cuid())
+  characterId String    @map("character_id")
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  /// Content id from content/items.
+  itemId      String    @map("item_id")
+  quantity    Int       @default(1)
+  equipped    Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@unique([characterId, itemId])
+  @@map("inventory_items")
 }
