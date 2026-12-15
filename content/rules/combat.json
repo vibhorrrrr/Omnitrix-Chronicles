@@ -1,0 +1,10 @@
+{
+  "acBase": 10,
+  "defendBonus": 3,
+  "humanAttack": "1d4",
+  "alienAttack": "1d8",
+  "escapeDc": 12,
+  "energyRegenPerRound": 4,
+  "lowHp": 0.3,
+  "maxRounds": 30
+}
