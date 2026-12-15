@@ -1,0 +1,8 @@
+[
+  { "id": "energy-cell", "name": "Energy Cell", "description": "Recharges the Omnitrix with a burst of stored energy.", "kind": "consumable", "stackable": true, "maxStack": 10, "restore": { "energy": 30 }, "rarity": "common" },
+  { "id": "med-kit", "name": "Plumber Med-Kit", "description": "Standard-issue field medicine. Restores health.", "kind": "consumable", "stackable": true, "maxStack": 10, "restore": { "hp": 25 }, "rarity": "common" },
+  { "id": "plumber-badge", "name": "Plumber Badge", "description": "Identifies the wearer as a Plumber. Opens doors and some conversations.", "kind": "key", "stackable": false, "rarity": "uncommon" },
+  { "id": "tech-gauntlet", "name": "Tech Gauntlet", "description": "Alien-tech glove that steadies the wearer's aim.", "kind": "equipment", "slot": "hands", "stackable": false, "bonus": { "agility": 1 }, "rarity": "uncommon" },
+  { "id": "proto-armour", "name": "Proto-Armour Vest", "description": "Lightweight armour that hardens on impact.", "kind": "equipment", "slot": "body", "stackable": false, "bonus": { "defence": 2 }, "rarity": "rare" },
+  { "id": "lucky-coin", "name": "Grandpa's Lucky Coin", "description": "Nobody knows where it came from. Things just seem to go right.", "kind": "equipment", "slot": "gadget", "stackable": false, "bonus": { "luck": 2 }, "rarity": "rare" }
+]

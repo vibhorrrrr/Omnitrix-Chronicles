@@ -1,0 +1,24 @@
+{
+  "id": "diamondhead",
+  "name": "Diamondhead",
+  "species": "Petrosapien",
+  "homeworld": "Petropia",
+  "category": "crystal",
+  "role": "defence",
+  "description": "Living crystal that reshapes itself into shields and blades. Diamondhead protects the party and punishes energy attacks.",
+  "colour": "#14b8a6",
+  "stats": { "strength": 6, "agility": 4, "intelligence": 5, "defence": 10, "luck": 4 },
+  "energy": { "transform": 25, "perRound": 3 },
+  "abilities": [
+    { "id": "crystal-shards", "name": "Crystal Shards", "description": "Fires a spray of razor crystals at up to two targets.", "kind": "attack", "dice": "2d6", "scaling": "strength", "energyCost": 10, "cooldown": 0, "unlockLevel": 1 },
+    { "id": "crystal-wall", "name": "Crystal Wall", "description": "Raises a wall that blocks the next attack against the whole party.", "kind": "defence", "dice": "3d6", "scaling": "defence", "energyCost": 16, "cooldown": 3, "unlockLevel": 1 },
+    { "id": "refract", "name": "Refract", "description": "Bends an incoming energy blast back at its source.", "kind": "defence", "dice": "2d8", "scaling": "defence", "energyCost": 20, "cooldown": 4, "unlockLevel": 3 }
+  ],
+  "weaknesses": ["Sonic attacks can crack crystal: double damage", "Heavy: cannot swim"],
+  "restrictions": { "minCharacterLevel": 2, "maxRounds": 12 },
+  "unlock": { "characterLevel": 2, "starter": false },
+  "upgrades": [
+    { "level": 2, "xp": 150, "bonus": { "defence": 1 } },
+    { "level": 3, "xp": 400, "bonus": { "strength": 1, "defence": 1 } }
+  ]
+}

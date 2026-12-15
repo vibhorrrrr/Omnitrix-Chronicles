@@ -1,0 +1,10 @@
+{
+  "baseStats": { "strength": 4, "agility": 4, "intelligence": 4, "defence": 4, "luck": 4 },
+  "pointBuy": { "pool": 10, "maxPerStat": 5 },
+  "hp": { "base": 40, "perLevel": 8, "perDefence": 2 },
+  "energy": { "base": 60, "perLevel": 5, "perIntelligence": 3 },
+  "xpCurve": [100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200],
+  "maxLevel": 10,
+  "startingAliens": 2,
+  "inventorySlots": 20
+}
