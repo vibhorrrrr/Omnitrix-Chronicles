@@ -6,8 +6,6 @@ import { requireUser } from "@/server/auth/session";
 export const metadata: Metadata = { title: "Dashboard" };
 
 const UPCOMING = [
-  { title: "Characters", phase: 2, description: "Create characters, manage stats and view character sheets." },
-  { title: "Alien collection", phase: 2, description: "Unlock alien DNA and manage your transformations." },
   { title: "Campaigns", phase: 4, description: "Browse, join and play campaigns with your party." },
   { title: "Game Master tools", phase: 5, description: "Run encounters, quests and narration for your table." },
 ];
