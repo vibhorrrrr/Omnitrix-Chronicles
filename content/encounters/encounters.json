@@ -1,0 +1,6 @@
+[
+  { "id": "alley-ambush", "name": "Alley Ambush", "description": "Two thugs corner you behind Mr. Smoothy's.", "difficulty": "easy", "enemies": [{ "enemyId": "street-thug", "count": 2 }], "minLevel": 1 },
+  { "id": "drone-patrol", "name": "Drone Patrol", "description": "A pair of Techadon drones sweeps the old factory.", "difficulty": "medium", "enemies": [{ "enemyId": "drone", "count": 2 }], "minLevel": 1 },
+  { "id": "wasteland-pack", "name": "Wasteland Pack", "description": "Mutant hounds stalk the edge of the dump.", "difficulty": "medium", "enemies": [{ "enemyId": "mutant-hound", "count": 2 }], "minLevel": 1 },
+  { "id": "bounty", "name": "The Bounty", "description": "A hunter has come for the Omnitrix, backed by a drone.", "difficulty": "hard", "enemies": [{ "enemyId": "bounty-hunter", "count": 1 }, { "enemyId": "drone", "count": 1 }], "minLevel": 2 }
+]

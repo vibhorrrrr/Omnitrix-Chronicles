@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALIENS, ITEMS, RULES, STARTER_ALIENS, getAlien } from "./index";
+import { ALIENS, ENCOUNTERS, ENEMIES, ITEMS, RULES, STARTER_ALIENS, getAlien, getEnemy, getItem } from "./index";
 import { alienSchema } from "@omnitrix/shared-types";
 
 describe("game content", () => {
@@ -35,5 +35,10 @@ describe("game content", () => {
   it("rejects malformed alien data", () => {
     const bad = { ...getAlien("heatblast"), abilities: [] };
     expect(alienSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("references only existing enemies and items", () => {
+    for (const e of ENCOUNTERS) for (const x of e.enemies) expect(getEnemy(x.enemyId)).not.toBeNull();
+    for (const e of ENEMIES) for (const l of e.loot) expect(getItem(l.itemId)).not.toBeNull();
   });
 });
