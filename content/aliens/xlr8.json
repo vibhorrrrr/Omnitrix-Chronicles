@@ -1,0 +1,24 @@
+{
+  "id": "xlr8",
+  "name": "XLR8",
+  "species": "Kineceleran",
+  "homeworld": "Kinet",
+  "category": "speed",
+  "role": "mobility",
+  "description": "A blur in a visor. XLR8 acts first, strikes many times and is gone before the counterattack lands.",
+  "colour": "#2563eb",
+  "stats": { "strength": 4, "agility": 10, "intelligence": 5, "defence": 3, "luck": 6 },
+  "energy": { "transform": 15, "perRound": 5 },
+  "abilities": [
+    { "id": "rapid-strike", "name": "Rapid Strike", "description": "A flurry of hits too fast to see against one target.", "kind": "attack", "dice": "3d4", "scaling": "agility", "energyCost": 8, "cooldown": 0, "unlockLevel": 1 },
+    { "id": "blur-step", "name": "Blur Step", "description": "Dashes anywhere on the field and gains evasion until the next turn.", "kind": "mobility", "energyCost": 10, "cooldown": 2, "unlockLevel": 1 },
+    { "id": "cyclone", "name": "Cyclone", "description": "Runs in circles to create a vortex that pulls enemies off balance.", "kind": "attack", "dice": "2d6", "scaling": "agility", "energyCost": 18, "cooldown": 4, "unlockLevel": 3 }
+  ],
+  "weaknesses": ["Needs open ground: loses speed on ice or rubble", "Fragile when cornered"],
+  "restrictions": { "minCharacterLevel": 1, "maxRounds": 8 },
+  "unlock": { "characterLevel": 1, "starter": true },
+  "upgrades": [
+    { "level": 2, "xp": 150, "bonus": { "agility": 1 } },
+    { "level": 3, "xp": 400, "bonus": { "agility": 1, "luck": 1 } }
+  ]
+}

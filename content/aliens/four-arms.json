@@ -1,0 +1,24 @@
+{
+  "id": "four-arms",
+  "name": "Four Arms",
+  "species": "Tetramand",
+  "homeworld": "Khoros",
+  "category": "strength",
+  "role": "tank",
+  "description": "A twelve-foot powerhouse with four arms. Four Arms soaks up punishment and controls enemies up close.",
+  "colour": "#dc2626",
+  "stats": { "strength": 10, "agility": 3, "intelligence": 3, "defence": 8, "luck": 4 },
+  "energy": { "transform": 25, "perRound": 3 },
+  "abilities": [
+    { "id": "quad-punch", "name": "Quad Punch", "description": "Four fists strike in sequence against a single target.", "kind": "attack", "dice": "2d10", "scaling": "strength", "energyCost": 8, "cooldown": 0, "unlockLevel": 1 },
+    { "id": "thunderclap", "name": "Thunderclap", "description": "A double clap that knocks back and staggers enemies in front.", "kind": "attack", "dice": "1d8", "scaling": "strength", "energyCost": 14, "cooldown": 2, "unlockLevel": 1 },
+    { "id": "brace", "name": "Brace", "description": "Plants all four arms to absorb the next incoming hit for an ally.", "kind": "defence", "dice": "2d6", "scaling": "defence", "energyCost": 10, "cooldown": 3, "unlockLevel": 2 }
+  ],
+  "weaknesses": ["Slow to act: always moves last in a round", "Too large for tight spaces"],
+  "restrictions": { "minCharacterLevel": 1, "maxRounds": 12 },
+  "unlock": { "characterLevel": 1, "starter": true },
+  "upgrades": [
+    { "level": 2, "xp": 150, "bonus": { "defence": 1 } },
+    { "level": 3, "xp": 400, "bonus": { "strength": 1, "defence": 1 } }
+  ]
+}
