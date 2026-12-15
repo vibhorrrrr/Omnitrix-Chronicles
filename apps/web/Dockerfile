@@ -7,6 +7,7 @@ COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/shared-types/package.json packages/shared-types/
 COPY database/package.json database/
+COPY content/package.json content/
 RUN npm ci
 
 FROM deps AS build

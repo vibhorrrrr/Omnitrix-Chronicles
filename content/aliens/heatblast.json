@@ -1,0 +1,24 @@
+{
+  "id": "heatblast",
+  "name": "Heatblast",
+  "species": "Pyronite",
+  "homeworld": "Pyros",
+  "category": "fire",
+  "role": "damage",
+  "description": "A living star in humanoid form. Heatblast trades defence for raw firepower and controls the battlefield with heat.",
+  "colour": "#f97316",
+  "stats": { "strength": 6, "agility": 6, "intelligence": 5, "defence": 4, "luck": 5 },
+  "energy": { "transform": 20, "perRound": 4 },
+  "abilities": [
+    { "id": "fireball", "name": "Fireball", "description": "Hurls a ball of plasma at a single target.", "kind": "attack", "dice": "2d8", "scaling": "intelligence", "energyCost": 10, "cooldown": 0, "unlockLevel": 1 },
+    { "id": "flame-shield", "name": "Flame Shield", "description": "Wraps Heatblast in fire, burning attackers who strike in melee.", "kind": "defence", "dice": "1d6", "scaling": "defence", "energyCost": 12, "cooldown": 3, "unlockLevel": 1 },
+    { "id": "supernova", "name": "Supernova", "description": "Releases stored heat in a burst that hits every nearby enemy.", "kind": "attack", "dice": "4d6", "scaling": "intelligence", "energyCost": 30, "cooldown": 5, "unlockLevel": 3 }
+  ],
+  "weaknesses": ["Water and ice attacks deal double damage", "Cannot use fire abilities while submerged"],
+  "restrictions": { "minCharacterLevel": 1, "maxRounds": 10 },
+  "unlock": { "characterLevel": 1, "starter": true },
+  "upgrades": [
+    { "level": 2, "xp": 150, "bonus": { "intelligence": 1 } },
+    { "level": 3, "xp": 400, "bonus": { "strength": 1, "intelligence": 1 } }
+  ]
+}
