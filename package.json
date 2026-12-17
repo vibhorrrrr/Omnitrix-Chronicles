@@ -24,6 +24,7 @@
     "db:deploy": "npm run migrate:deploy -w @omnitrix/database",
     "db:seed": "npm run seed -w @omnitrix/web",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "dev:realtime": "npm run dev -w @omnitrix/server"
+    "dev:realtime": "npm run dev -w @omnitrix/server",
+    "db:reset-demo": "npm run seed -w @omnitrix/web -- --reset-demo"
   }
 }

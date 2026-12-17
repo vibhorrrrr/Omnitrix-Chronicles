@@ -20,6 +20,17 @@ async function account(prisma: PrismaClient, a: (typeof DEMO_ACCOUNTS)[number], 
 }
 
 /**
+ * Deletes the demo accounts and their sign-in lockouts. Their characters, fights, memberships and the
+ * campaign they own go with them (database cascades). Other users are untouched.
+ */
+export async function resetDemo(prisma: PrismaClient): Promise<number> {
+  // Also lift sign-in lockouts on the demo accounts.
+  await prisma.loginAttempt.deleteMany({ where: { key: { in: DEMO_ACCOUNTS.map((a) => `email:${a.email}`) } } });
+  const r = await prisma.user.deleteMany({ where: { usernameLower: { in: DEMO_ACCOUNTS.map((a) => a.username) } } });
+  return r.count;
+}
+
+/**
  * Builds a playable campaign from content through the same services the UI
  * uses: demo accounts, characters, membership, NPCs, quests, encounters and
  * opening narration. Running it again does nothing.
