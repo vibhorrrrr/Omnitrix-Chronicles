@@ -1,0 +1,48 @@
+{
+  "id": "rust-bucket-summer",
+  "name": "Rust Bucket Summer",
+  "description": "A road trip across the country turns strange when a mysterious pod crashes near the campsite. A short starter campaign: three quests, three encounters, about two hours.",
+  "intro": [
+    "Summer vacation. The old RV rattles down a desert highway while the radio fades in and out.",
+    "That night a streak of green fire tears across the sky and slams into the hills behind the campsite."
+  ],
+  "npcs": [
+    { "key": "grandpa", "name": "Grandpa Rook", "description": "Runs the RV, cooks terrible food and knows far more about aliens than he admits.", "disposition": "ALLY", "hidden": false },
+    { "key": "ranger", "name": "Ranger Ortiz", "description": "Park ranger who has been seeing strange lights all week.", "disposition": "NEUTRAL", "hidden": true },
+    { "key": "hunter", "name": "Sixsix-Seven", "description": "A masked bounty hunter who wants the device on your wrist.", "disposition": "HOSTILE", "hidden": true }
+  ],
+  "quests": [
+    {
+      "key": "crash-site",
+      "title": "The Crash Site",
+      "description": "Find out what fell from the sky before anyone else does.",
+      "objectives": ["Follow the burn marks into the hills", "Search the crater", "Get back to the RV before dawn"],
+      "rewardXp": 40,
+      "rewardItems": [{ "itemId": "med-kit", "quantity": 1 }],
+      "active": true
+    },
+    {
+      "key": "drones",
+      "title": "Uninvited Guests",
+      "description": "Drones are sweeping the valley. Someone is searching for the pod.",
+      "objectives": ["Protect the campsite", "Trace the drones back to their source"],
+      "prerequisites": ["crash-site"],
+      "rewardXp": 60,
+      "rewardItems": [{ "itemId": "energy-cell", "quantity": 1 }]
+    },
+    {
+      "key": "bounty",
+      "title": "A Price on Your Head",
+      "description": "The hunter has found you. Time to stand and fight, or outsmart them.",
+      "objectives": ["Learn who hired the hunter", "Defeat or escape the hunter"],
+      "prerequisites": ["drones"],
+      "rewardXp": 120,
+      "rewardItems": [{ "itemId": "plumber-badge", "quantity": 1 }]
+    }
+  ],
+  "encounters": [
+    { "name": "Thugs at the gas station", "enemies": [{ "enemyId": "street-thug", "count": 2 }] },
+    { "name": "Drone sweep", "enemies": [{ "enemyId": "drone", "count": 2 }, { "enemyId": "mutant-hound", "count": 1 }] },
+    { "name": "Showdown with the hunter", "enemies": [{ "enemyId": "bounty-hunter", "count": 1 }, { "enemyId": "drone", "count": 1 }] }
+  ]
+}
