@@ -30,6 +30,11 @@ model User {
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
   characters   Character[]
+  campaignsOwned Campaign[]       @relation("CampaignOwner")
+  memberships    CampaignMember[]
+  invitesSent    CampaignInvite[] @relation("InviteSender")
+  invitesReceived CampaignInvite[] @relation("InviteRecipient")
+  events         CampaignEvent[]
 
   @@map("users")
 }
@@ -57,6 +62,7 @@ model Character {
   aliens        CharacterAlien[]
   items         InventoryItem[]
   encounters    Encounter[]
+  memberships   CampaignMember[]
   createdAt     DateTime         @default(now()) @map("created_at")
   updatedAt     DateTime         @updatedAt @map("updated_at")
 
@@ -108,4 +114,86 @@ model Encounter {
 
   @@index([characterId, status])
   @@map("encounters")
+}
+
+enum CampaignRole {
+  GM
+  PLAYER
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+
+/// A shared game. The owner is always a GM member.
+model Campaign {
+  id          String           @id @default(cuid())
+  name        String
+  description String           @default("")
+  ownerId     String           @map("owner_id")
+  owner       User             @relation("CampaignOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Last event sequence number; events are numbered 1, 2, 3… per campaign.
+  lastSeq     Int              @default(0) @map("last_seq")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  members     CampaignMember[]
+  invites     CampaignInvite[]
+  events      CampaignEvent[]
+
+  @@map("campaigns")
+}
+
+model CampaignMember {
+  id          String       @id @default(cuid())
+  campaignId  String       @map("campaign_id")
+  campaign    Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId      String       @map("user_id")
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        CampaignRole @default(PLAYER)
+  /// The character this player brings to the table (optional).
+  characterId String?      @map("character_id")
+  character   Character?   @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  joinedAt    DateTime     @default(now()) @map("joined_at")
+
+  @@unique([campaignId, userId])
+  @@index([userId])
+  @@map("campaign_members")
+}
+
+model CampaignInvite {
+  id          String       @id @default(cuid())
+  campaignId  String       @map("campaign_id")
+  campaign    Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  senderId    String       @map("sender_id")
+  sender      User         @relation("InviteSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String       @map("recipient_id")
+  recipient   User         @relation("InviteRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  status      InviteStatus @default(PENDING)
+  expiresAt   DateTime     @map("expires_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@index([recipientId, status])
+  @@index([campaignId, status])
+  @@map("campaign_invites")
+}
+
+/// Append-only campaign log: chat, dice rolls and system messages.
+/// Clients that reconnect ask for every event after the last seq they saw.
+model CampaignEvent {
+  id         String   @id @default(cuid())
+  campaignId String   @map("campaign_id")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  seq        Int
+  /// chat | dice | system
+  type       String
+  authorId   String?  @map("author_id")
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  payload    Json
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([campaignId, seq])
+  @@map("campaign_events")
 }

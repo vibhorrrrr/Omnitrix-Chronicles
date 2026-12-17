@@ -24,6 +24,9 @@ export async function SiteHeader() {
               <Link href="/characters" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Characters
               </Link>
+              <Link href="/campaigns" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Campaigns
+              </Link>
               <Link href="/aliens" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Aliens
               </Link>
