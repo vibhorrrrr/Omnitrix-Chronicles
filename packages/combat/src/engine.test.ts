@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALIENS, COMBAT, ENEMIES, ITEMS } from "@omnitrix/content";
 import { scriptedRng, seededRng, type Rng } from "@omnitrix/dice";
-import { act, armourClass, createEncounter, current } from "./engine";
+import { act, armourClass, createEncounter, current, skipTurn } from "./engine";
 import type { Catalog, CombatState, PlayerInit } from "./types";
 
 /** Scripted dice, then natural 1s (misses) once the script runs out. */
@@ -193,5 +193,16 @@ describe("full encounters", () => {
       if (s.status === "victory") { expect(s.rewards?.xp).toBe(25); return; }
     }
     throw new Error("no victory in 50 seeds");
+  });
+
+  it("lets the GM skip a player's turn", () => {
+    const players = [ben({ characterId: "a", name: "Ben" }), ben({ characterId: "b", name: "Gwen" })];
+    const s = createEncounter(catalog, players, ["mutant-hound"], script(20, 19, 1));
+    expect(current(s)?.id).toBe("p1");
+    const r = skipTurn(s, script(1, 1), catalog);
+    if (!r.ok) throw new Error(r.error);
+    expect(current(r.state)?.id).toBe("p2");
+    expect(r.events[0]?.text).toBe("The Game Master skips Ben's turn.");
+    expect(act(r.state, "p1", { type: "defend" }, script(1), catalog)).toMatchObject({ ok: false });
   });
 });
