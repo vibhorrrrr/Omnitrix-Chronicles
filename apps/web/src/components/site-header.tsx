@@ -13,9 +13,10 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-line/70 bg-void/70 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      {/* Phones: logo row, then a horizontally scrollable nav row. Wider: one 64px bar. */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:py-0 sm:px-6">
         <Logo />
-        <nav className="flex items-center gap-2">
+        <nav aria-label="Main" className="-mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 sm:mx-0 sm:w-auto sm:gap-2 sm:overflow-visible sm:px-0">
           {session?.user ? (
             <>
               <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -30,7 +31,7 @@ export async function SiteHeader() {
               <Link href="/aliens" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Aliens
               </Link>
-              <form action={signOutAction}>
+              <form action={signOutAction} className="ml-auto shrink-0 sm:ml-0">
                 <Button variant="secondary" size="sm" type="submit">
                   Sign out
                 </Button>

@@ -275,3 +275,14 @@ model CampaignEncounter {
   @@index([campaignId, status])
   @@map("campaign_encounters")
 }
+
+/// Failed sign-in attempts, used to throttle password guessing. Keys are
+/// "email:<lower-cased email>" or "ip:<address>". Old rows are pruned on write.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([key, createdAt])
+  @@map("login_attempts")
+}

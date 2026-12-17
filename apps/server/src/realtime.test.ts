@@ -120,3 +120,16 @@ describe("internal notify", () => {
     expect(await heard).toMatchObject({ type: "system", campaignId: id });
   });
 });
+
+describe("flood control", () => {
+  it("limits chat and dice per connection", async () => {
+    const { gm, id } = await table();
+    const a = client(signRealtimeToken(gm.id, SECRET));
+    await connected(a);
+    await call(a, "join", { campaignId: id });
+    const results = [];
+    for (let i = 0; i < 10; i++) results.push(await call(a, i % 2 ? "roll" : "chat", { campaignId: id, text: `spam ${i}`, notation: "1d6" }));
+    expect(results.filter((r) => r.ok)).toHaveLength(8);
+    expect(results.at(-1)).toEqual({ ok: false, error: "Slow down a little." });
+  });
+});

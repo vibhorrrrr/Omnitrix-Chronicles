@@ -11,5 +11,7 @@ export default defineConfig({
     globalSetup: ["./tests/global-setup.ts"],
     // Integration tests share one database; run files sequentially.
     fileParallelism: false,
+    // Integration tests hash passwords with scrypt and hit Postgres; allow for slow CI machines.
+    testTimeout: 30_000,
   },
 });

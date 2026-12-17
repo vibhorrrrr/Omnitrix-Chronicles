@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALIENS, ENCOUNTERS, ENEMIES, ITEMS, RULES, STARTER_ALIENS, getAlien, getEnemy, getItem } from "./index";
+import { ALIENS, CAMPAIGNS, ENCOUNTERS, ENEMIES, ITEMS, RULES, STARTER_ALIENS, getAlien, getEnemy, getItem, parseCampaign } from "./index";
 import { alienSchema } from "@omnitrix/shared-types";
 
 describe("game content", () => {
@@ -40,5 +40,19 @@ describe("game content", () => {
   it("references only existing enemies and items", () => {
     for (const e of ENCOUNTERS) for (const x of e.enemies) expect(getEnemy(x.enemyId)).not.toBeNull();
     for (const e of ENEMIES) for (const l of e.loot) expect(getItem(l.itemId)).not.toBeNull();
+  });
+
+  it("ships a valid demo campaign", () => {
+    const demo = CAMPAIGNS.find((c) => c.id === "rust-bucket-summer");
+    expect(demo?.quests.filter((q) => q.active)).toHaveLength(1);
+    expect(demo?.encounters.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("rejects campaigns with broken references", () => {
+    const base = { id: "x", name: "Broken", description: "", intro: [], npcs: [], encounters: [] };
+    const quest = { key: "a", title: "Quest", description: "", objectives: ["Do it"], rewardXp: 0 };
+    expect(() => parseCampaign({ ...base, quests: [{ ...quest, prerequisites: ["missing"] }] })).toThrow(/requires "missing"/);
+    expect(() => parseCampaign({ ...base, quests: [{ ...quest, rewardItems: [{ itemId: "nope", quantity: 1 }] }] })).toThrow(/unknown item/);
+    expect(() => parseCampaign({ ...base, quests: [], encounters: [{ name: "Ghosts", enemies: [{ enemyId: "ghost", count: 1 }] }] })).toThrow(/unknown enemy/);
   });
 });

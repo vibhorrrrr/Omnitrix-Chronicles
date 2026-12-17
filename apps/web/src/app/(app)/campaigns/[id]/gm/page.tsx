@@ -32,7 +32,7 @@ export default async function GmPage({ params }: { params: Promise<{ id: string 
         <p className="font-display text-xs uppercase tracking-[0.35em] text-plasma">Game Master dashboard</p>
         <h1 className="mt-2 font-display text-3xl font-bold">{campaign.name}</h1>
         <p className="mt-1 text-sm text-muted">
-          {campaign.members.length} members · {party.length} characters at the table · {quests.filter((q) => q.status === "ACTIVE").length} active quests
+          {campaign.members.length} members · {party.length} characters at the table · {quests.filter((q) => q.status === "ACTIVE").length} active quest{quests.filter((q) => q.status === "ACTIVE").length === 1 ? "" : "s"}
           {live ? ` · encounter "${live.name}" ${live.status.toLowerCase()}` : ""}
         </p>
       </header>

@@ -27,9 +27,15 @@ type Ack = (r: unknown) => void;
 type User = { id: string; username: string };
 const room = (id: string) => `campaign:${id}`;
 
-export type RealtimeOptions = { prisma: PrismaClient; secret: string; corsOrigin?: string | string[] };
+export type RealtimeOptions = {
+  prisma: PrismaClient;
+  secret: string;
+  corsOrigin?: string | string[];
+  /** Chat messages + dice rolls allowed per connection per window. */
+  messageLimit?: { max: number; windowMs: number };
+};
 
-export function createRealtimeServer({ prisma, secret, corsOrigin = "http://localhost:3000" }: RealtimeOptions): { http: HttpServer; io: Server } {
+export function createRealtimeServer({ prisma, secret, corsOrigin = "http://localhost:3000", messageLimit = { max: 8, windowMs: 10_000 } }: RealtimeOptions): { http: HttpServer; io: Server } {
   const sent = new Map<string, number>(); // campaignId → highest seq broadcast
   const http = createServer((req, res) => {
     if (req.method === "POST" && req.url === "/internal/notify") return void notify(req, res);
@@ -39,7 +45,8 @@ export function createRealtimeServer({ prisma, secret, corsOrigin = "http://loca
     }
     res.writeHead(404).end();
   });
-  const io = new Server(http, { cors: { origin: corsOrigin, credentials: true } });
+  // Small payloads only: the biggest legitimate message is a 500-character chat line.
+  const io = new Server(http, { cors: { origin: corsOrigin, credentials: true }, maxHttpBufferSize: 16 * 1024 });
 
   // Authenticate the handshake with a short-lived ticket from the web app.
   io.use(async (socket, next) => {
@@ -114,10 +121,20 @@ export function createRealtimeServer({ prisma, secret, corsOrigin = "http://loca
     }));
 
     const inRoom = (campaignId: string) => socket.rooms.has(room(campaignId));
+    // Sliding-window flood control per connection for chat and dice.
+    const sentAt: number[] = [];
+    const flooding = () => {
+      const now = Date.now();
+      while (sentAt.length && sentAt[0]! <= now - messageLimit.windowMs) sentAt.shift();
+      if (sentAt.length >= messageLimit.max) return true;
+      sentAt.push(now);
+      return false;
+    };
 
     socket.on("chat", safe(async (p, ack) => {
       const campaignId = str(p.campaignId);
       if (!inRoom(campaignId)) return ack({ ok: false, error: "Join the campaign first." });
+      if (flooding()) return ack({ ok: false, error: "Slow down a little." });
       const r = await postChat(prisma, user.id, campaignId, p.text);
       if (!r.ok) return ack({ ok: false, error: r.message });
       broadcast(campaignId, r.value);
@@ -127,6 +144,7 @@ export function createRealtimeServer({ prisma, secret, corsOrigin = "http://loca
     socket.on("roll", safe(async (p, ack) => {
       const campaignId = str(p.campaignId);
       if (!inRoom(campaignId)) return ack({ ok: false, error: "Join the campaign first." });
+      if (flooding()) return ack({ ok: false, error: "Slow down a little." });
       const r = await postRoll(prisma, user.id, campaignId, p.notation, p.label);
       if (!r.ok) return ack({ ok: false, error: r.message });
       broadcast(campaignId, r.value);
