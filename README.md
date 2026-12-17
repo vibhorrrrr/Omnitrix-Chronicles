@@ -6,9 +6,9 @@
 
 Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
 
-![Status](https://img.shields.io/badge/status-Phase%205%20of%206%20complete-22d3ee)
+![Status](https://img.shields.io/badge/status-all%206%20phases%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-110%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-117%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
@@ -98,6 +98,9 @@ Orbitron headings — readable first, flashy second.
 | **Narration & NPCs** | The GM posts story text to the table, or speaks as an NPC. NPCs stay hidden until revealed or until they first speak. |
 | **Quests** | Objectives, prerequisite quests and rewards (XP and items for every character at the table, paid once). Drafts are invisible to players. |
 | **Group encounters** | The GM picks enemies and starts a fight for the whole party; initiative sets turn order, each player acts only on their own turn, and the GM can pause, resume, skip a turn or end the fight. Victory pays XP and deals loot round-robin. |
+| **Demo campaign** | `SEED_DEMO_PASSWORD=... npm run db:seed` creates three demo accounts (`demo_gm`, `demo_ben`, `demo_gwen` @example.com) and *Rust Bucket Summer*, a starter adventure with NPCs, a three-quest chain and three encounters, built from `content/campaigns`. |
+| **Security hardening** | Login throttling (5 failures per account / 20 per IP in 15 minutes), security headers, realtime flood control. Full review in [SECURITY.md](SECURITY.md). |
+| **Mobile layout** | Every page fits a phone screen; panels stack and the navigation scrolls. |
 | **Health check** | `GET /api/health` reports whether the app can reach the database. |
 | **One-command deploy** | `docker compose --profile app up` starts database → migrations → web app. |
 
@@ -208,7 +211,10 @@ npm run dev:realtime        # second terminal: realtime server on :4000
 ```
 
 Optional admin account: fill in `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` in
-`.env`, then run `npm run db:seed`.
+`.env`, then run `npm run db:seed`. Set `SEED_DEMO_PASSWORD` (8+ characters with a letter and a number) to also create
+the demo campaign and its three accounts.
+
+Want to add an alien, an enemy or a whole campaign? See the [content guide](docs/content-guide.md).
 
 ### Useful commands
 
@@ -278,7 +284,7 @@ npm run db:up && npm test
 | **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | ✅ Done |
 | **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | ✅ Done |
 | **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | ✅ Done |
-| **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | 🔜 Next |
+| **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | ✅ Done |
 
 The full design blueprint lives in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md).
 
