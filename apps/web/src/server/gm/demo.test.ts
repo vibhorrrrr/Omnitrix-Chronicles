@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getCampaignDef } from "@omnitrix/content";
 import { createTestPrisma, resetDatabase } from "../../../tests/db";
 import { authenticateUser } from "../auth/users";
-import { seedDemoCampaign } from "./demo";
+import { resetDemo, seedDemoCampaign } from "./demo";
 import { gmOverview, playerView } from "./service";
 
 const prisma = createTestPrisma();
@@ -27,5 +27,18 @@ describe("demo campaign seed", () => {
     const view = await playerView(prisma, ben!.id, first.campaignId);
     expect(view?.quests.map((q) => q.title)).toEqual(["The Crash Site"]);
     expect(view?.npcs.map((n) => n.name)).toEqual(["Grandpa Rook"]);
+  });
+
+  it("resets the demo without touching other users", async () => {
+    const def = getCampaignDef("rust-bucket-summer")!;
+    const first = await seedDemoCampaign(prisma, def, "demo-password-1");
+    const other = await prisma.user.create({ data: { email: "x@example.com", username: "x_player", usernameLower: "x_player", passwordHash: "x" } });
+    await prisma.loginAttempt.create({ data: { key: "email:demo_ben@example.com" } });
+    expect(await resetDemo(prisma)).toBe(3);
+    expect(await prisma.loginAttempt.count()).toBe(0);
+    expect(await prisma.campaign.findUnique({ where: { id: first.campaignId } })).toBeNull();
+    expect(await prisma.character.count()).toBe(0);
+    expect(await prisma.user.findUnique({ where: { id: other.id } })).not.toBeNull();
+    expect((await seedDemoCampaign(prisma, def, "demo-password-1")).created).toBe(true);
   });
 });
