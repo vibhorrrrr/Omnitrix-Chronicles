@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Action, CombatState, Fighter } from "@omnitrix/combat";
+import { current, type Action, type CombatState, type Fighter } from "@omnitrix/combat";
 import type { Alien } from "@omnitrix/shared-types";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -43,18 +43,36 @@ function FighterCard({ f, active, selectable, selected, onSelect, colour }: { f:
   );
 }
 
-export function Battle({ characterId, id, state, aliens, items }: { characterId: string; id: string; state: CombatState; aliens: Alien[]; items: Record<string, string> }) {
+type BattleProps = {
+  characterId: string;
+  id: string;
+  state: CombatState;
+  aliens: Alien[];
+  items: Record<string, string>;
+  /** Group fights: which fighter this user controls (none for the GM). */
+  meFighterId?: string | null;
+  /** Group fights: sends the action somewhere other than the solo combat service. */
+  onAction?: (a: Action) => Promise<{ error?: string }>;
+  /** Shown instead of the action panel, e.g. "Paused by the Game Master". */
+  notice?: string;
+  backHref?: string;
+};
+
+export function Battle({ characterId, id, state, aliens, items, meFighterId, onAction, notice, backHref }: BattleProps) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const me = state.fighters.find((f) => f.side === "player")!;
+  const players = state.fighters.filter((f) => f.side === "player");
+  const me = (meFighterId === undefined ? players[0] : players.find((f) => f.id === meFighterId)) ?? null;
+  const acting = current(state);
+  const myTurn = Boolean(me && acting?.id === me.id && !notice);
   const enemies = state.fighters.filter((f) => f.side === "enemy");
   const alive = enemies.filter((e) => e.hp > 0 && !e.fled);
   const [target, setTarget] = useState<string | undefined>(alive[0]?.id);
   const t = alive.some((e) => e.id === target) ? target : alive[0]?.id;
-  const form = me.form ? aliens.find((a) => a.id === me.form!.alienId) : null;
+  const form = me?.form ? aliens.find((a) => a.id === me.form!.alienId) : null;
   const over = state.status !== "active";
-  const send = (a: Action) => start(async () => { const r = await combatAction(characterId, id, a); setError(r.error ?? null); router.refresh(); });
+  const send = (a: Action) => start(async () => { const r = onAction ? await onAction(a) : await combatAction(characterId, id, a); setError(r.error ?? null); router.refresh(); });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -63,12 +81,18 @@ export function Battle({ characterId, id, state, aliens, items }: { characterId:
           <div className="flex items-center justify-between"><CardTitle>Round {state.round}</CardTitle>
             {over && <span className={cn("font-display text-sm uppercase", state.status === "victory" ? "text-plasma" : "text-danger")}>{state.status}</span>}</div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-muted">Hero</p><FighterCard f={me} active={!over} selectable={false} selected={false} onSelect={() => {}} colour={form?.colour} /></div>
+            <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-muted">{players.length > 1 ? "Party" : "Hero"}</p>
+              {players.map((p) => <FighterCard key={p.id} f={p} active={!over && acting?.id === p.id} selectable={false} selected={false} onSelect={() => {}} colour={p.form ? aliens.find((a) => a.id === p.form!.alienId)?.colour : undefined} />)}</div>
             <div className="space-y-2"><p className="text-xs uppercase tracking-wider text-muted">Enemies · tap to target</p>
               {enemies.map((e) => <FighterCard key={e.id} f={e} active={false} selectable={!over && e.hp > 0 && !e.fled} selected={t === e.id && !over} onSelect={() => setTarget(e.id)} />)}</div>
           </div>
         </Card>
-        {!over ? (
+        {!over && !myTurn ? (
+          <Card>
+            <CardTitle>{notice ?? (acting ? `Waiting for ${acting.name}…` : "Waiting…")}</CardTitle>
+            <p className="mt-2 text-sm text-muted">{notice ? "Actions are locked until the fight resumes." : "The table updates as soon as they act."}</p>
+          </Card>
+        ) : !over && me ? (
           <Card>
             <CardTitle>Your turn{form ? ` · ${form.name}` : ""}</CardTitle>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -104,7 +128,7 @@ export function Battle({ characterId, id, state, aliens, items }: { characterId:
           <Card>
             <CardTitle>{state.status === "victory" ? "Victory" : state.status === "defeat" ? "Defeat" : "Fight over"}</CardTitle>
             {state.rewards && <p className="mt-2 text-sm">+{state.rewards.xp} XP{state.rewards.loot.length ? ` · loot: ${state.rewards.loot.map((l) => items[l.itemId] ?? l.itemId).join(", ")}` : ""}</p>}
-            <Button className="mt-4" onClick={() => router.push(`/characters/${characterId}`)}>Back to character</Button>
+            <Button className="mt-4" onClick={() => router.push(backHref ?? `/characters/${characterId}`)}>{backHref ? "Back" : "Back to character"}</Button>
           </Card>
         )}
       </div>
