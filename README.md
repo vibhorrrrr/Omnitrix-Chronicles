@@ -61,13 +61,39 @@ Omnitrix. In the middle of a fight you can slam it and become **Heatblast**, **F
 
 ## 📸 Screenshots
 
+All taken from the bundled demo campaign (`SEED_DEMO_PASSWORD=... npm run db:seed`), played by three demo accounts.
+
+### Play together
+
+| Campaign lobby: live table chat, NPC narration, dice, quests | Group encounter: initiative order, party vs. enemies, dice log |
+|---|---|
+| <img src="docs/screenshots/campaign-lobby.png" width="440" alt="Campaign lobby with live chat, NPC narration, dice roll and quest updates" /> | <img src="docs/screenshots/group-encounter.png" width="440" alt="Group encounter with two heroes fighting street thugs" /> |
+
+### Run the game
+
+| Game Master dashboard: party sheets, narration, rewards, encounters, quests | On a phone |
+|---|---|
+| <img src="docs/screenshots/gm-dashboard.png" width="440" alt="Game Master dashboard" /> | <img src="docs/screenshots/campaign-mobile.png" width="200" alt="Campaign table chat on a phone" /> |
+
+### Your hero
+
+| Character sheet and Omnitrix | Solo combat as Heatblast |
+|---|---|
+| <img src="docs/screenshots/character-sheet.png" width="440" alt="Character sheet with vitals, attributes and aliens" /> | <img src="docs/screenshots/solo-combat.png" width="440" alt="Solo fight transformed into Heatblast" /> |
+
+| Alien database | Dashboard |
+|---|---|
+| <img src="docs/screenshots/alien-database.png" width="440" alt="Alien database" /> | <img src="docs/screenshots/dashboard.png" width="440" alt="Player dashboard" /> |
+
+### Getting started
+
 | Landing page | Create account |
 |---|---|
-| <img src="docs/screenshots/landing.png" width="440" /> | <img src="docs/screenshots/register.png" width="440" /> |
+| <img src="docs/screenshots/landing.png" width="440" alt="Landing page" /> | <img src="docs/screenshots/register.png" width="440" alt="Registration form" /> |
 
-| Log in | Mobile |
+| Log in | Landing on a phone |
 |---|---|
-| <img src="docs/screenshots/login.png" width="440" /> | <img src="docs/screenshots/landing-mobile.png" width="200" /> |
+| <img src="docs/screenshots/login.png" width="440" alt="Login form" /> | <img src="docs/screenshots/landing-mobile.png" width="200" alt="Landing page on a phone" /> |
 
 Design language: dark navy and charcoal panels, cyan and green "holographic" accents, futuristic
 Orbitron headings — readable first, flashy second.
