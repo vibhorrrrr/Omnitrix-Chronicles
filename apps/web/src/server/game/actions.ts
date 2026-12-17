@@ -57,3 +57,20 @@ export async function useItemAction(characterId: string, inventoryId: string): P
 export async function equipAction(characterId: string, inventoryId: string, equipped: boolean): Promise<ActionState> {
   return run(characterId, (uid) => setEquipped(getPrisma(), uid, characterId, inventoryId, equipped), equipped ? "Equipped." : "Unequipped.");
 }
+
+export async function startCombatAction(characterId: string, encounterId: string): Promise<ActionState & { id?: string }> {
+  const { startEncounter } = await import("./combat");
+  const user = await requireUser();
+  const r = await startEncounter(getPrisma(), user.id, characterId, encounterId);
+  revalidatePath(`/characters/${characterId}/combat`);
+  return r.ok ? { ok: "Fight started.", id: r.value.id } : { error: r.message };
+}
+
+export async function combatAction(characterId: string, encounterRowId: string, action: import("@omnitrix/combat").Action): Promise<ActionState> {
+  const { takeAction } = await import("./combat");
+  const user = await requireUser();
+  const r = await takeAction(getPrisma(), user.id, encounterRowId, action);
+  revalidatePath(`/characters/${characterId}/combat`);
+  revalidatePath(`/characters/${characterId}`);
+  return r.ok ? { ok: r.value.status } : { error: r.message };
+}

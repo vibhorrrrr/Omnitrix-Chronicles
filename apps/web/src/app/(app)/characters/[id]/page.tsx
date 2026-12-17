@@ -32,7 +32,8 @@ export default async function CharacterSheetPage({ params }: { params: Promise<{
             Level {sheet.level} · {sheet.xp} XP{sheet.progress ? ` · ${sheet.progress.needed} to next level` : " · max level"}
           </p>
         </div>
-        <div className="ml-auto">{form ? <AlienBadge name={`${form.alien.name} · ${form.roundsLeft} rounds left`} colour={form.alien.colour} /> : <span className="text-sm text-muted">Human form</span>}</div>
+        <Link href={`/characters/${sheet.id}/combat`} className="ml-auto rounded-md bg-danger/90 px-4 py-2 text-sm font-semibold text-void hover:bg-danger">Fight</Link>
+        <div>{form ? <AlienBadge name={`${form.alien.name} · ${form.roundsLeft} rounds left`} colour={form.alien.colour} /> : <span className="text-sm text-muted">Human form</span>}</div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">

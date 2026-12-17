@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   // Standalone output is only used for the Docker image (see apps/web/Dockerfile).
   output: process.env.NEXT_OUTPUT_STANDALONE === "1" ? "standalone" : undefined,
   outputFileTracingRoot: repoRoot,
-  transpilePackages: ["@omnitrix/shared-types", "@omnitrix/database", "@omnitrix/content"],
+  transpilePackages: ["@omnitrix/shared-types", "@omnitrix/database", "@omnitrix/content", "@omnitrix/dice", "@omnitrix/combat"],
   poweredByHeader: false,
 };
 

@@ -8,6 +8,8 @@ COPY apps/web/package.json apps/web/
 COPY packages/shared-types/package.json packages/shared-types/
 COPY database/package.json database/
 COPY content/package.json content/
+COPY packages/dice/package.json packages/dice/
+COPY packages/combat/package.json packages/combat/
 RUN npm ci
 
 FROM deps AS build
