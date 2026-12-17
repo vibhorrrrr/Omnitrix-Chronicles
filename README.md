@@ -6,9 +6,9 @@
 
 Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
 
-![Status](https://img.shields.io/badge/status-Phase%203%20of%206%20complete-22d3ee)
+![Status](https://img.shields.io/badge/status-Phase%204%20of%206%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-93%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-107%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
@@ -91,6 +91,9 @@ Orbitron headings — readable first, flashy second.
 | **Turn-based combat** | `@omnitrix/combat`: initiative, attack, defend, alien abilities with energy and cooldowns, transform/revert mid-fight, items, escape, shields and evasion. Pure and deterministic given the dice, validated on the server and saved after every turn. |
 | **Enemy AI** | Data-driven behaviour (aggressive, defensive, cowardly) and targeting (weakest, strongest, random); four enemies and four encounters in `content/`. |
 | **Rewards** | Victory grants XP (with level-ups) and rolled loot; HP, energy, form and used items are written back to the character exactly once. |
+| **Campaigns** | Create a campaign as Game Master, invite players by username (invites expire after 7 days), accept or decline, bring one of your characters, leave or remove players. Only members can see a campaign. |
+| **Live table** | Socket.IO chat with presence ("who is here now") and server-rolled dice announced to the whole table. |
+| **Reconnect recovery** | Every chat line, roll and system message is stored with a per-campaign sequence number before it is broadcast; a client that drops asks for everything after the last number it saw, so nothing is lost or duplicated. |
 | **Health check** | `GET /api/health` reports whether the app can reach the database. |
 | **One-command deploy** | `docker compose --profile app up` starts database → migrations → web app. |
 
@@ -197,6 +200,7 @@ npm run db:up               # start PostgreSQL in Docker
 npm run db:generate         # generate the Prisma client
 npm run db:deploy           # create the tables
 npm run dev                 # http://localhost:3000
+npm run dev:realtime        # second terminal: realtime server on :4000
 ```
 
 Optional admin account: fill in `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` in
@@ -207,6 +211,7 @@ Optional admin account: fill in `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the dev server with hot reload |
+| `npm run dev:realtime` | Start the Socket.IO realtime server (campaign chat, dice, presence) |
 | `npm run build` / `npm start` | Production build / run it |
 | `npm run typecheck` | Type-check every workspace |
 | `npm test` | Unit + integration tests (database must be running) |
@@ -242,9 +247,12 @@ npm run db:up && npm test
 │   │   ├── src/components/   #   small reusable UI components
 │   │   ├── src/server/       #   application logic (auth services, session guard)
 │   │   └── Dockerfile
-│   └── server/               # Socket.IO realtime server (Phase 4)
+│   └── server/               # Socket.IO realtime server: rooms, presence, chat, dice, resync
 ├── packages/
-│   └── shared-types/         # Zod schemas + types shared by browser and server
+│   ├── shared-types/         # Zod schemas + types shared by browser and server
+│   ├── dice/                 # dice engine
+│   ├── combat/               # turn-based combat engine + enemy AI
+│   └── campaigns/            # campaigns, invites, event log, realtime tickets
 ├── database/
 │   ├── schema/               # Prisma schema
 │   ├── migrations/           # versioned SQL migrations
@@ -252,7 +260,7 @@ npm run db:up && npm test
 ├── content/                  # data-driven aliens, abilities, enemies, quests, campaigns
 ├── docs/                     # architecture, API reference, game mechanics, full spec
 ├── tests/e2e/                # black-box smoke test
-└── docker-compose.yml        # db + migrate + web
+└── docker-compose.yml        # db + migrate + web + realtime
 ```
 
 ---
@@ -264,8 +272,8 @@ npm run db:up && npm test
 | **1. Foundation** | Monorepo, auth, landing page, dashboard, database, Docker | ✅ Done |
 | **2. Characters & aliens** | Character creation & sheets, stats, alien definitions, transformations, inventory | ✅ Done |
 | **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | ✅ Done |
-| **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | 🔜 Next |
-| **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | ⏳ Planned |
+| **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | ✅ Done |
+| **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | 🔜 Next |
 | **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | ⏳ Planned |
 
 The full design blueprint lives in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md).

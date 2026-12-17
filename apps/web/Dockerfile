@@ -10,6 +10,8 @@ COPY database/package.json database/
 COPY content/package.json content/
 COPY packages/dice/package.json packages/dice/
 COPY packages/combat/package.json packages/combat/
+COPY packages/campaigns/package.json packages/campaigns/
+COPY apps/server/package.json apps/server/
 RUN npm ci
 
 FROM deps AS build
