@@ -2,10 +2,15 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { getPrisma } from "@omnitrix/database";
 import type { PlatformRole } from "@omnitrix/shared-types";
+import { clearLoginFailures, clientIp, isLoginThrottled, loginKeys, recordLoginFailure } from "@/server/auth/rate-limit";
 import { authenticateUser } from "@/server/auth/users";
 
 class InvalidCredentials extends CredentialsSignin {
   override code = "invalid_credentials";
+}
+
+class TooManyAttempts extends CredentialsSignin {
+  override code = "rate_limited";
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -21,9 +26,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(credentials) {
-        const user = await authenticateUser(getPrisma(), credentials);
-        if (!user) throw new InvalidCredentials();
+      async authorize(credentials, request) {
+        const prisma = getPrisma();
+        const keys = loginKeys(credentials?.email, clientIp(request?.headers));
+        // Checked before the password hash, so throttled guesses cost almost nothing.
+        if (await isLoginThrottled(prisma, keys)) throw new TooManyAttempts();
+        const user = await authenticateUser(prisma, credentials);
+        if (!user) {
+          await recordLoginFailure(prisma, keys);
+          throw new InvalidCredentials();
+        }
+        await clearLoginFailures(prisma, keys);
         return { id: user.id, email: user.email, name: user.username, role: user.role };
       },
     }),

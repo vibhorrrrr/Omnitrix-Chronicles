@@ -22,7 +22,11 @@ async function signInWithCredentials(email: string, password: string): Promise<A
     await signIn("credentials", { email, password, redirectTo: "/dashboard" });
     return {};
   } catch (err) {
-    if (err instanceof AuthError) return { error: "Invalid email or password." };
+    if (err instanceof AuthError) {
+      const code = (err as AuthError & { code?: string }).code;
+      if (code === "rate_limited") return { error: "Too many failed sign-in attempts. Try again in 15 minutes." };
+      return { error: "Invalid email or password." };
+    }
     throw err;
   }
 }
