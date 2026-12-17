@@ -56,6 +56,7 @@ model Character {
   formRounds    Int              @default(0) @map("form_rounds")
   aliens        CharacterAlien[]
   items         InventoryItem[]
+  encounters    Encounter[]
   createdAt     DateTime         @default(now()) @map("created_at")
   updatedAt     DateTime         @updatedAt @map("updated_at")
 
@@ -89,4 +90,22 @@ model InventoryItem {
 
   @@unique([characterId, itemId])
   @@map("inventory_items")
+}
+
+/// A combat encounter. The full engine state is stored as JSON so a fight can
+/// be resumed and replayed; rewards are applied to the character exactly once.
+model Encounter {
+  id             String    @id @default(cuid())
+  characterId    String    @map("character_id")
+  character      Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  /// Content id from content/encounters.
+  encounterId    String    @map("encounter_id")
+  status         String    @default("active")
+  state          Json
+  rewardsApplied Boolean   @default(false) @map("rewards_applied")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([characterId, status])
+  @@map("encounters")
 }

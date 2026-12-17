@@ -6,9 +6,9 @@
 
 Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
 
-![Status](https://img.shields.io/badge/status-Phase%202%20of%206%20complete-22d3ee)
+![Status](https://img.shields.io/badge/status-Phase%203%20of%206%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-63%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-93%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
@@ -87,6 +87,10 @@ Orbitron headings — readable first, flashy second.
 | **Alien transformations** | Heatblast, Four Arms, XLR8 and Diamondhead with 2–3 abilities each. Transforming spends Omnitrix energy in a transaction, so it can't be double-spent; alien stats replace human stats until you revert. |
 | **Character sheet & inventory** | Vitals, XP progress, DNA unlocks by level, consumables that restore HP or energy, and one equipped item per slot. |
 | **Data-driven content** | Aliens, items and character rules live as JSON in `content/`, validated with Zod at build time. |
+| **Dice engine** | `@omnitrix/dice`: d4–d100 notation, unbiased Web Crypto rolls, advantage/disadvantage, natural 20/1 criticals, skill checks against difficulty classes. |
+| **Turn-based combat** | `@omnitrix/combat`: initiative, attack, defend, alien abilities with energy and cooldowns, transform/revert mid-fight, items, escape, shields and evasion. Pure and deterministic given the dice, validated on the server and saved after every turn. |
+| **Enemy AI** | Data-driven behaviour (aggressive, defensive, cowardly) and targeting (weakest, strongest, random); four enemies and four encounters in `content/`. |
+| **Rewards** | Victory grants XP (with level-ups) and rolled loot; HP, energy, form and used items are written back to the character exactly once. |
 | **Health check** | `GET /api/health` reports whether the app can reach the database. |
 | **One-command deploy** | `docker compose --profile app up` starts database → migrations → web app. |
 
@@ -259,8 +263,8 @@ npm run db:up && npm test
 |---|---|---|
 | **1. Foundation** | Monorepo, auth, landing page, dashboard, database, Docker | ✅ Done |
 | **2. Characters & aliens** | Character creation & sheets, stats, alien definitions, transformations, inventory | ✅ Done |
-| **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | 🔜 Next |
-| **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | ⏳ Planned |
+| **3. RPG mechanics** | Dice engine (D4–D20, advantage, criticals), skill checks, initiative, turn-based combat, enemy AI | ✅ Done |
+| **4. Multiplayer** | Campaigns, invites, live chat, presence, synced game state, reconnect recovery | 🔜 Next |
 | **5. Game Master tools** | GM dashboard, encounters, quests, NPCs, rewards | ⏳ Planned |
 | **6. Polish & release** | Responsive polish, security review, demo campaign, contributor docs | ⏳ Planned |
 
