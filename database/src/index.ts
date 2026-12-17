@@ -1,3 +1,3 @@
 export { createPrismaClient, getPrisma } from "./client";
-export { CampaignRole, InviteStatus, PlatformRole, Prisma } from "./generated/prisma/client";
-export type { Campaign, CampaignEvent, CampaignInvite, CampaignMember, Character, CharacterAlien, Encounter, InventoryItem, PrismaClient, User } from "./generated/prisma/client";
+export { CampaignEncounterStatus, CampaignRole, InviteStatus, NpcDisposition, QuestStatus, PlatformRole, Prisma } from "./generated/prisma/client";
+export type { Campaign, CampaignEncounter, CampaignEvent, CampaignNpc, CampaignQuest, CampaignInvite, CampaignMember, Character, CharacterAlien, Encounter, InventoryItem, PrismaClient, User } from "./generated/prisma/client";
