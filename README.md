@@ -8,7 +8,7 @@ Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG pl
 
 ![Status](https://img.shields.io/badge/status-all%206%20phases%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-117%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-118%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
@@ -61,7 +61,7 @@ Omnitrix. In the middle of a fight you can slam it and become **Heatblast**, **F
 
 ## 📸 Screenshots
 
-All taken from the bundled demo campaign (`SEED_DEMO_PASSWORD=... npm run db:seed`), played by three demo accounts.
+All taken from the bundled demo campaign, played by three demo accounts. Try it yourself with the [demo guide](DEMO.md).
 
 ### Play together
 
@@ -240,6 +240,8 @@ Optional admin account: fill in `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED
 `.env`, then run `npm run db:seed`. Set `SEED_DEMO_PASSWORD` (8+ characters with a letter and a number) to also create
 the demo campaign and its three accounts.
 
+**New here? Follow the [demo guide](DEMO.md)**: a 10-minute solo tour, then a multiplayer session as Game Master and players.
+
 Want to add an alien, an enemy or a whole campaign? See the [content guide](docs/content-guide.md).
 
 ### Useful commands
@@ -248,6 +250,7 @@ Want to add an alien, an enemy or a whole campaign? See the [content guide](docs
 |---|---|
 | `npm run dev` | Start the dev server with hot reload |
 | `npm run dev:realtime` | Start the Socket.IO realtime server (campaign chat, dice, presence) |
+| `npm run db:seed` / `npm run db:reset-demo` | Create the demo campaign / delete and rebuild it from scratch (needs `SEED_DEMO_PASSWORD`) |
 | `npm run build` / `npm start` | Production build / run it |
 | `npm run typecheck` | Type-check every workspace |
 | `npm test` | Unit + integration tests (database must be running) |
