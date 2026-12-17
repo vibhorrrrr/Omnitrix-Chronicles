@@ -75,7 +75,7 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
       }
       setEvents((list) => merge(list, [e]));
       // Joins, leaves and removals change the party list: re-render the lobby.
-      if (e.type === "system") router.refresh();
+      if (e.type !== "chat" && e.type !== "dice") router.refresh();
     });
     socket.on("presence", (p: { campaignId: string; online: User[] }) => p.campaignId === campaignId && setOnline(p.online));
     return () => {
@@ -110,8 +110,16 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
 
       <ol className="mt-4 max-h-[52vh] flex-1 space-y-2 overflow-y-auto pr-1 text-sm" aria-live="polite">
         {events.map((e) => (
-          <li key={e.seq} className={cn("rounded-md px-3 py-2", e.type === "system" ? "text-center text-xs text-muted" : e.author?.id === me.id ? "bg-plasma/10" : "bg-panel-raised")}>
+          <li key={e.seq} className={cn("rounded-md px-3 py-2",
+            e.type === "system" ? "text-center text-xs text-muted"
+            : e.type === "narration" ? "border-l-2 border-cyan bg-cyan/5 italic"
+            : e.type === "quest" ? "border-l-2 border-amber-300 bg-amber-300/5 text-amber-100"
+            : e.type === "combat" ? "border-l-2 border-danger bg-danger/5"
+            : e.type === "reward" ? "border-l-2 border-plasma bg-plasma/5 text-plasma"
+            : e.author?.id === me.id ? "bg-plasma/10" : "bg-panel-raised")}>
             {e.type === "system" && String(e.payload.text)}
+            {e.type === "narration" && (<>{e.payload.speaker ? <span className="not-italic font-semibold text-cyan">{String(e.payload.speaker)}: </span> : null}<span className="whitespace-pre-wrap">{String(e.payload.text)}</span></>)}
+            {(e.type === "quest" || e.type === "combat" || e.type === "reward") && String(e.payload.text)}
             {e.type === "chat" && (<><span className="font-semibold">{e.author?.username ?? "unknown"}</span> <span className="whitespace-pre-wrap break-words">{String(e.payload.text)}</span></>)}
             {e.type === "dice" && (
               <>

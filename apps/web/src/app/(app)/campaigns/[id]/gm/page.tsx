@@ -80,7 +80,7 @@ export default async function GmPage({ params }: { params: Promise<{ id: string 
 
       <section aria-labelledby="encounters" className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 id="encounters"><CardTitle>Encounters</CardTitle></h2>
+          <CardTitle id="encounters">Encounters</CardTitle>
           {encounters.length === 0 && <CardDescription className="mt-2">No encounters yet.</CardDescription>}
           <ul className="mt-3 space-y-2 text-sm">
             {encounters.map((e) => (
@@ -110,7 +110,7 @@ export default async function GmPage({ params }: { params: Promise<{ id: string 
 
       <section aria-labelledby="quests" className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 id="quests"><CardTitle>Quests</CardTitle></h2>
+          <CardTitle id="quests">Quests</CardTitle>
           {quests.length === 0 && <CardDescription className="mt-2">No quests yet. New quests start as drafts that players cannot see.</CardDescription>}
           <ul className="mt-3 space-y-3 text-sm">
             {quests.map((q) => (
@@ -148,7 +148,7 @@ export default async function GmPage({ params }: { params: Promise<{ id: string 
 
       <section aria-labelledby="npcs" className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 id="npcs"><CardTitle>NPCs</CardTitle></h2>
+          <CardTitle id="npcs">NPCs</CardTitle>
           {npcs.length === 0 && <CardDescription className="mt-2">No NPCs yet.</CardDescription>}
           <ul className="mt-3 space-y-2 text-sm">
             {npcs.map((n) => (
