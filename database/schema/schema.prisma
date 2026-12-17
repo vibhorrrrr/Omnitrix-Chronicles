@@ -142,6 +142,9 @@ model Campaign {
   members     CampaignMember[]
   invites     CampaignInvite[]
   events      CampaignEvent[]
+  npcs        CampaignNpc[]
+  quests      CampaignQuest[]
+  encounters  CampaignEncounter[]
 
   @@map("campaigns")
 }
@@ -196,4 +199,79 @@ model CampaignEvent {
 
   @@unique([campaignId, seq])
   @@map("campaign_events")
+}
+
+enum NpcDisposition {
+  ALLY
+  NEUTRAL
+  HOSTILE
+}
+
+/// A non-player character introduced by the GM. Hidden NPCs are GM-only.
+model CampaignNpc {
+  id          String         @id @default(cuid())
+  campaignId  String         @map("campaign_id")
+  campaign    Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  description String         @default("")
+  disposition NpcDisposition @default(NEUTRAL)
+  hidden      Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@index([campaignId])
+  @@map("campaign_npcs")
+}
+
+enum QuestStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  FAILED
+}
+
+/// A GM-authored quest. Objectives: [{ id, text, done }]; rewards: XP for each
+/// party character plus items [{ itemId, quantity }] for each, applied once.
+model CampaignQuest {
+  id             String      @id @default(cuid())
+  campaignId     String      @map("campaign_id")
+  campaign       Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title          String
+  description    String      @default("")
+  status         QuestStatus @default(DRAFT)
+  objectives     Json        @default("[]")
+  /// Quests that must be COMPLETED before this one can become ACTIVE.
+  prerequisiteIds String[]   @map("prerequisite_ids")
+  rewardXp       Int         @default(0) @map("reward_xp")
+  rewardItems    Json        @default("[]") @map("reward_items")
+  rewardsApplied Boolean     @default(false) @map("rewards_applied")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@index([campaignId])
+  @@map("campaign_quests")
+}
+
+enum CampaignEncounterStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+/// A GM-configured group fight. `enemies`: [{ enemyId, count }]; `state` is
+/// the combat engine state once started.
+model CampaignEncounter {
+  id             String                  @id @default(cuid())
+  campaignId     String                  @map("campaign_id")
+  campaign       Campaign                @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name           String
+  enemies        Json
+  status         CampaignEncounterStatus @default(DRAFT)
+  state          Json?
+  rewardsApplied Boolean                 @default(false) @map("rewards_applied")
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+
+  @@index([campaignId, status])
+  @@map("campaign_encounters")
 }

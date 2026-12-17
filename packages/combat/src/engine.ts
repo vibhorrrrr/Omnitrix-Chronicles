@@ -86,6 +86,19 @@ export function act(prev: CombatState, actorId: string, action: Action, rng: Rng
   return { ok: true, state, events: state.log.slice(before) };
 }
 
+/** GM control: ends the current player's turn without an action (e.g. an absent player). */
+export function skipTurn(prev: CombatState, rng: Rng, catalog: Catalog): ActResult {
+  if (prev.status !== "active") return { ok: false, error: "This encounter is over." };
+  const actor = current(prev);
+  if (!actor || actor.side !== "player") return { ok: false, error: "No player turn to skip." };
+  const state = clone(prev);
+  const before = state.log.length;
+  state.log.push({ round: state.round, actorId: "system", kind: "round", text: `The Game Master skips ${actor.name}'s turn.` });
+  endTurn(state, catalog, rng);
+  advanceEnemies(state, catalog, rng);
+  return { ok: true, state, events: state.log.slice(before) };
+}
+
 /** Applies one action. Returns an error string if it is not legal. */
 function resolve(state: CombatState, me: Fighter, action: Action, rng: Rng, catalog: Catalog): string | null {
   const log = (e: Omit<CombatEvent, "round" | "actorId">) => state.log.push({ round: state.round, actorId: me.id, ...e });

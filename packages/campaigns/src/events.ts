@@ -2,7 +2,8 @@ import type { PrismaClient } from "@omnitrix/database";
 import { cryptoRng, format, parse, roll, type Rng } from "@omnitrix/dice";
 import { membershipOf, type Result } from "./campaigns";
 
-export type EventType = "chat" | "dice" | "system";
+/** chat and dice come from players; the rest are written by the server or the GM. */
+export type EventType = "chat" | "dice" | "system" | "narration" | "quest" | "combat" | "reward";
 export type CampaignEventView = {
   seq: number;
   type: EventType;
