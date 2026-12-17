@@ -7,6 +7,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { CampaignRoom } from "@/components/campaigns/room";
 import { CharacterPicker, DangerZone, InviteForm, MemberActions, RevokeInvite } from "@/components/campaigns/forms";
 import { requireUser } from "@/server/auth/session";
+import { playerView, type Objective } from "@/server/gm/service";
 
 export const metadata: Metadata = { title: "Campaign lobby" };
 
@@ -18,8 +19,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   if (!found) notFound();
   const { campaign, role } = found;
   const isGM = role === "GM";
-  const [events, characters] = await Promise.all([
+  const [events, view, characters] = await Promise.all([
     recentEvents(prisma, id),
+    playerView(prisma, user.id, id),
     prisma.character.findMany({ where: { userId: user.id }, select: { id: true, name: true, level: true }, orderBy: { createdAt: "asc" } }),
   ]);
   const mine = campaign.members.find((m) => m.userId === user.id)!;
@@ -33,6 +35,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         <p className="font-display text-xs uppercase tracking-[0.35em] text-plasma">{isGM ? "You are the Game Master" : "Campaign lobby"}</p>
         <h1 className="mt-2 font-display text-3xl font-bold">{campaign.name}</h1>
         {campaign.description && <p className="mt-1 max-w-prose text-sm text-muted">{campaign.description}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {isGM && <Link href={`/campaigns/${id}/gm`} className="rounded-md bg-cyan px-4 py-2 text-sm font-semibold text-void hover:bg-cyan/85">GM dashboard</Link>}
+          {view?.encounter && (
+            <Link href={`/campaigns/${id}/encounter`} className="rounded-md bg-danger/90 px-4 py-2 text-sm font-semibold text-void hover:bg-danger">
+              {view.encounter.status === "PAUSED" ? "Fight paused" : "Join the fight"}: {view.encounter.name}
+            </Link>
+          )}
+        </div>
       </header>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <CampaignRoom campaignId={id} me={{ id: user.id, username: user.username }} token={token} url={realtimeUrl} initialEvents={events} />
@@ -52,6 +62,36 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               ))}
             </ul>
           </Card>
+          {view && view.quests.length > 0 && (
+            <Card>
+              <CardTitle>Quests</CardTitle>
+              <ul className="mt-3 space-y-3 text-sm">
+                {view.quests.map((q) => (
+                  <li key={q.id}>
+                    <span className="font-semibold">{q.title}</span>{" "}
+                    <span className={q.status === "COMPLETED" ? "text-xs uppercase text-plasma" : q.status === "FAILED" ? "text-xs uppercase text-danger" : "text-xs uppercase text-cyan"}>{q.status.toLowerCase()}</span>
+                    {q.description && <span className="block text-xs text-muted">{q.description}</span>}
+                    <ul className="mt-1 space-y-0.5 text-xs">
+                      {(q.objectives as Objective[]).map((o) => <li key={o.id} className={o.done ? "text-muted line-through" : ""}>{o.done ? "✓" : "○"} {o.text}</li>)}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          {view && view.npcs.length > 0 && (
+            <Card>
+              <CardTitle>People you have met</CardTitle>
+              <ul className="mt-3 space-y-2 text-sm">
+                {view.npcs.map((n) => (
+                  <li key={n.id}>
+                    <span className="font-semibold">{n.name}</span> <span className="text-xs uppercase text-muted">{n.disposition.toLowerCase()}</span>
+                    {n.description && <span className="block text-xs text-muted">{n.description}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card>
             <CardTitle>Your character</CardTitle>
             <CharacterPicker campaignId={id} current={mine.characterId} characters={characters} />
