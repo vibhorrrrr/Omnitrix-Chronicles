@@ -102,3 +102,58 @@ export const characterCreateSchema = z.object({
   starterAlienIds: z.array(slug).min(1).max(4),
 });
 export type CharacterCreateInput = z.infer<typeof characterCreateSchema>;
+
+export const enemyAttackSchema = z.object({
+  id: slug,
+  name: z.string().min(2).max(40),
+  dice: diceSchema,
+  scaling: z.enum(STAT_KEYS),
+  /** Relative chance the AI picks this attack. */
+  weight: z.number().int().min(1).max(10).default(1),
+  /** Hits every player at once instead of one target. */
+  area: z.boolean().default(false),
+});
+
+export const enemySchema = z.object({
+  id: slug,
+  name: z.string().min(2).max(40),
+  description: z.string().min(10).max(300),
+  colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  hp: z.number().int().min(1).max(500),
+  stats: statBlockSchema,
+  attacks: z.array(enemyAttackSchema).min(1).max(4),
+  /** aggressive: always attacks; defensive: defends when hurt; cowardly: flees when badly hurt. */
+  behaviour: z.enum(["aggressive", "defensive", "cowardly"]),
+  /** Targeting: weakest player, strongest player or random. */
+  targeting: z.enum(["weakest", "strongest", "random"]),
+  xp: z.number().int().min(0).max(5000),
+  loot: z.array(z.object({ itemId: slug, chance: z.number().min(0).max(1), quantity: z.number().int().min(1).max(10).default(1) })).default([]),
+});
+export type Enemy = z.infer<typeof enemySchema>;
+
+export const encounterSchema = z.object({
+  id: slug,
+  name: z.string().min(2).max(60),
+  description: z.string().min(10).max(300),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  enemies: z.array(z.object({ enemyId: slug, count: z.number().int().min(1).max(4) })).min(1).max(4),
+  minLevel: z.number().int().min(1).max(20).default(1),
+});
+export type EncounterDef = z.infer<typeof encounterSchema>;
+
+export const combatRulesSchema = z.object({
+  /** Armour class = acBase + modifier(defence). */
+  acBase: z.number().int().min(5).max(20),
+  /** Bonus AC while defending, until the start of your next turn. */
+  defendBonus: z.number().int().min(0).max(10),
+  /** Damage of a basic attack in human form and in alien form (alien adds its scaling stat). */
+  humanAttack: diceSchema,
+  alienAttack: diceSchema,
+  escapeDc: z.number().int().min(5).max(25),
+  /** Energy regained by every player at the start of each round. */
+  energyRegenPerRound: z.number().int().min(0).max(30),
+  /** HP fraction below which defensive and cowardly enemies change behaviour. */
+  lowHp: z.number().min(0).max(1),
+  maxRounds: z.number().int().min(5).max(100),
+});
+export type CombatRules = z.infer<typeof combatRulesSchema>;
