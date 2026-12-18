@@ -38,6 +38,8 @@ export const SERVICE_SUBJECT = "service:web";
  * Best effort: clients also catch up on their next reconnect.
  */
 export async function notifyRealtime(campaignId: string, opts: { url?: string; secret?: string } = {}): Promise<boolean> {
+  // Polling deployments have no realtime server: clients pick events up on their next poll.
+  if (!opts.url && process.env.REALTIME_MODE === "polling") return false;
   const url = opts.url ?? process.env.REALTIME_INTERNAL_URL ?? process.env.NEXT_PUBLIC_REALTIME_URL ?? "http://localhost:4000";
   const secret = opts.secret ?? process.env.AUTH_SECRET ?? "";
   try {

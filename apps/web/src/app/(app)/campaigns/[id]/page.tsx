@@ -7,6 +7,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { CampaignRoom } from "@/components/campaigns/room";
 import { CharacterPicker, DangerZone, InviteForm, MemberActions, RevokeInvite } from "@/components/campaigns/forms";
 import { requireUser } from "@/server/auth/session";
+import { realtimeUrl } from "@/server/realtime";
 import { playerView, type Objective } from "@/server/gm/service";
 
 export const metadata: Metadata = { title: "Campaign lobby" };
@@ -26,7 +27,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   ]);
   const mine = campaign.members.find((m) => m.userId === user.id)!;
   const token = signRealtimeToken(user.id, process.env.AUTH_SECRET ?? "");
-  const realtimeUrl = process.env.NEXT_PUBLIC_REALTIME_URL ?? "http://localhost:4000";
+  const liveUrl = realtimeUrl();
 
   return (
     <div className="space-y-6">
@@ -45,7 +46,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         </div>
       </header>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <CampaignRoom campaignId={id} me={{ id: user.id, username: user.username }} token={token} url={realtimeUrl} initialEvents={events} />
+        <CampaignRoom campaignId={id} me={{ id: user.id, username: user.username }} token={token} url={liveUrl} initialEvents={events} />
         <aside className="space-y-6">
           <Card>
             <CardTitle>Party</CardTitle>

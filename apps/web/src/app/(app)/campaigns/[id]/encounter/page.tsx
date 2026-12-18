@@ -9,6 +9,7 @@ import { Card, CardDescription } from "@/components/ui/card";
 import { GroupBattle } from "@/components/gm/group-battle";
 import { LiveRefresh } from "@/components/campaigns/live-refresh";
 import { requireUser } from "@/server/auth/session";
+import { realtimeUrl } from "@/server/realtime";
 
 export const metadata: Metadata = { title: "Encounter" };
 
@@ -35,7 +36,7 @@ export default async function EncounterPage({ params }: { params: Promise<{ id: 
         <h1 className="mt-2 font-display text-3xl font-bold">{shown?.name ?? "No fight right now"}</h1>
         {found.role === "GM" && <p className="mt-1 text-sm text-muted">You are watching as Game Master. Pause, skip turns or end the fight from the <Link className="text-cyan hover:underline" href={`/campaigns/${id}/gm`}>GM dashboard</Link>.</p>}
       </header>
-      <LiveRefresh campaignId={id} token={signRealtimeToken(user.id, process.env.AUTH_SECRET ?? "")} url={process.env.NEXT_PUBLIC_REALTIME_URL ?? "http://localhost:4000"} />
+      <LiveRefresh campaignId={id} lastSeq={(await prisma.campaign.findUnique({ where: { id }, select: { lastSeq: true } }))?.lastSeq ?? 0} token={signRealtimeToken(user.id, process.env.AUTH_SECRET ?? "")} url={realtimeUrl()} />
       {!shown || !state ? (
         <Card><CardDescription>The Game Master hasn&apos;t started an encounter yet.</CardDescription></Card>
       ) : (
