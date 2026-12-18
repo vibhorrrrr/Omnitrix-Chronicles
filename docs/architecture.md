@@ -20,7 +20,7 @@ validated server-side. The browser only renders state and submits intents.
 └──────────────────────────────┘                                  │
    Phase 2–3 adds pure, framework-free engines:                   ▼
    packages/dice-engine, combat-engine, character-system,     PostgreSQL 17
-   game-engine  (no DB, no React — unit-testable rules)
+   game-engine  (no DB, no React: unit-testable rules)
    Phase 4 adds apps/server (Socket.IO) sharing the same packages and database.
 ```
 
@@ -73,7 +73,7 @@ Planned schema (normalised tables, not one JSON blob per campaign). Added per ph
 | `ability_cooldowns` | character_id, ability_id, ready_at_turn | 2–3 |
 | `item_definitions` / `inventory_items` | item def; character_id, item_id, quantity, equipped | 2 |
 | `campaigns` | id, gm_id → users, name, status, created_at | 4 |
-| `campaign_members` | campaign_id, user_id, character_id, role (GM/PLAYER) — unique (campaign_id, user_id) | 4 |
+| `campaign_members` | campaign_id, user_id, character_id, role (GM/PLAYER); unique (campaign_id, user_id) | 4 |
 | `campaign_invitations` | id, campaign_id, invitee_id, status, expires_at | 4 |
 | `quests` / `quest_objectives` | campaign_id, title, status, prerequisites, rewards; objective conditions | 5 |
 | `enemy_definitions` / `npcs` | stats, abilities, ai profile; campaign-scoped NPCs | 3 / 5 |
@@ -82,7 +82,7 @@ Planned schema (normalised tables, not one JSON blob per campaign). Added per ph
 | `combat_turns` | encounter_id, round, actor, action, payload, result | 3 |
 | `dice_rolls` | id, campaign_id, user_id, expression, results (int[]), modifier, total, context | 3 |
 | `campaign_events` | id, campaign_id, seq (unique per campaign), type, payload, created_at | 4 (event log for reconnect) |
-| `chat_messages` | id, campaign_id, user_id, body, created_at — index (campaign_id, created_at) | 4 |
+| `chat_messages` | id, campaign_id, user_id, body, created_at; index (campaign_id, created_at) | 4 |
 
 All foreign keys are indexed; campaign-scoped tables index `campaign_id`.
 

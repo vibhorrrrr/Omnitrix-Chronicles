@@ -160,6 +160,8 @@ model CampaignMember {
   characterId String?      @map("character_id")
   character   Character?   @relation(fields: [characterId], references: [id], onDelete: SetNull)
   joinedAt    DateTime     @default(now()) @map("joined_at")
+  /// Last poll from this member (presence when running without the realtime server).
+  lastSeenAt  DateTime?    @map("last_seen_at")
 
   @@unique([campaignId, userId])
   @@index([userId])

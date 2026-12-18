@@ -11,3 +11,7 @@ next-env.d.ts
 database/src/generated/
 graphify-out/
 .chrome-tmp/
+.vercel
+
+.vercel
+.env*

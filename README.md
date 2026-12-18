@@ -2,18 +2,22 @@
 
 # 🟢 Omnitrix Chronicles
 
-### An open-source, browser-based multiplayer tabletop RPG — roll the dice, become the alien.
+### An open-source, browser-based multiplayer tabletop RPG. Roll the dice, become the alien.
 
-Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG played with friends in your browser.
+Think **Dungeons & Dragons** meets **Ben 10**: an unofficial, fan-made RPG played with friends in your browser.
 
 ![Status](https://img.shields.io/badge/status-all%206%20phases%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-118%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-119%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+### [▶ Play it live](https://omnitrix-chronicles.vercel.app) · [Demo guide](DEMO.md)
+
+Create an account, build a hero, and invite your friends to a campaign by username.
 
 <img src="docs/screenshots/landing.png" alt="Landing page" width="900" />
 
@@ -40,22 +44,22 @@ Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG pl
 
 ## 🎲 What is this? (plain English)
 
-Tabletop role-playing games like *Dungeons & Dragons* are played around a table: one person — the
-**Game Master** — tells a story, and the other players decide what their characters do. Dice decide
+Tabletop role-playing games like *Dungeons & Dragons* are played around a table: one person, the
+**Game Master**, tells a story, and the other players decide what their characters do. Dice decide
 whether those actions succeed.
 
 **Omnitrix Chronicles brings that experience to the browser**, with a *Ben 10* twist: every player wears an
 Omnitrix. In the middle of a fight you can slam it and become **Heatblast**, **Four Arms**, **XLR8** or
-**Diamondhead** — each with its own strengths, weaknesses, abilities and energy cost.
+**Diamondhead**, each with its own strengths, weaknesses, abilities and energy cost.
 
-- 🧑‍🤝‍🧑 **Play with friends** — one Game Master and 2–5 players share a live campaign.
-- 🎲 **Fair dice** — every roll happens on the server, so nobody can cheat, and everyone sees the result.
-- 👽 **Transform** — unlock alien forms and choose the right one for each situation.
-- 📜 **Tell a story together** — quests, enemies and narration controlled by the Game Master.
-- 🧩 **Built for the community** — new aliens, enemies and quests are plain data files anyone can add.
+- 🧑‍🤝‍🧑 **Play with friends**: one Game Master and 2–5 players share a live campaign.
+- 🎲 **Fair dice**: every roll happens on the server, so nobody can cheat, and everyone sees the result.
+- 👽 **Transform**: unlock alien forms and choose the right one for each situation.
+- 📜 **Tell a story together**: quests, enemies and narration controlled by the Game Master.
+- 🧩 **Built for the community**: new aliens, enemies and quests are plain data files anyone can add.
 
-> **Current stage:** the foundation is finished — accounts, login, the dashboard, the database and
-> one-command Docker setup. Gameplay systems are being built phase by phase (see [Roadmap](#-roadmap)).
+> **Current stage:** all six phases are complete and the game is [live](https://omnitrix-chronicles.vercel.app): characters
+> and aliens, combat, multiplayer campaigns, Game Master tools and a demo campaign (see [Roadmap](#-roadmap)).
 
 ---
 
@@ -96,7 +100,7 @@ All taken from the bundled demo campaign, played by three demo accounts. Try it 
 | <img src="docs/screenshots/login.png" width="440" alt="Login form" /> | <img src="docs/screenshots/landing-mobile.png" width="200" alt="Landing page on a phone" /> |
 
 Design language: dark navy and charcoal panels, cyan and green "holographic" accents, futuristic
-Orbitron headings — readable first, flashy second.
+Orbitron headings. Readable first, flashy second.
 
 ---
 
@@ -108,7 +112,7 @@ Orbitron headings — readable first, flashy second.
 | **Log in / log out** | Secure session cookie, 7-day sessions, redirects to the dashboard. |
 | **Protected dashboard** | Only for signed-in users; re-checks the account still exists on every visit. |
 | **Works without JavaScript** | Forms submit even with JS disabled (progressive enhancement). |
-| **Admin accounts** | Created via a seed command — never through public sign-up. |
+| **Admin accounts** | Created via a seed command, never through public sign-up. |
 | **Characters** | Up to 5 heroes per account, point-buy attributes with a live preview, derived HP and energy, all re-validated on the server. |
 | **Alien transformations** | Heatblast, Four Arms, XLR8 and Diamondhead with 2–3 abilities each. Transforming spends Omnitrix energy in a transaction, so it can't be double-spent; alien stats replace human stats until you revert. |
 | **Character sheet & inventory** | Vitals, XP progress, DNA unlocks by level, consumables that restore HP or energy, and one equipped item per slot. |
@@ -153,9 +157,9 @@ result. That makes cheating impossible and keeps every player's view consistent.
 
 The code is split into three layers so each part stays small and testable:
 
-1. **Game rules** — pure TypeScript packages with no database or UI (dice, combat, characters). *Coming in phases 2–3.*
-2. **Application logic** — `apps/web/src/server`: loads data, applies rules, saves results.
-3. **User interface** — React components that only display state and send requests.
+1. **Game rules**: pure TypeScript packages with no database or UI (`packages/dice`, `packages/combat`, `content`).
+2. **Application logic**: `apps/web/src/server`: loads data, applies rules, saves results.
+3. **User interface**: React components that only display state and send requests.
 
 More detail: [docs/architecture.md](docs/architecture.md).
 
@@ -180,7 +184,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## 🛡️ Engineering highlights
 
-For developers and reviewers — the decisions behind the code:
+For developers and reviewers, the decisions behind the code:
 
 - **Server-authoritative design.** Game-relevant values (dice, damage, XP, energy, inventory) will
   never be trusted from the client. Phase 1 applies the same rule to auth: every form is re-validated
@@ -189,11 +193,11 @@ For developers and reviewers — the decisions behind the code:
   random 16-byte salt) with `timingSafeEqual` comparison. Unknown emails still run a dummy hash so
   response time does not reveal which emails are registered.
 - **Race-safe uniqueness.** Emails and usernames are unique *case-insensitively*, enforced by database
-  constraints — tested with two simultaneous registrations for the same account.
+  constraints, tested with two simultaneous registrations for the same account.
 - **No privilege escalation.** Public sign-up can never create an admin, even if a `role` field is
   injected into the request (covered by a test).
 - **Real-database integration tests.** Tests run against an isolated `omnitrix_test` PostgreSQL
-  database with migrations applied — no mocked persistence.
+  database with migrations applied, with no mocked persistence.
 - **Black-box E2E test.** `tests/e2e/smoke.mjs` drives the real HTML forms over HTTP exactly as a
   no-JS browser would, verified against both a local build and the Docker stack.
 - **Monorepo with clear boundaries.** npm workspaces: `apps/web`, `database`, `packages/shared-types`,
@@ -207,7 +211,7 @@ For developers and reviewers — the decisions behind the code:
 
 ## 🚀 Run it yourself
 
-### Option A — Docker only (easiest)
+### Option A: Docker only (easiest)
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
@@ -222,7 +226,7 @@ docker compose --profile app up --build
 
 Open **http://localhost:3000**, create an account, and you're in.
 
-### Option B — Local development (hot reload)
+### Option B: local development (hot reload)
 
 You need **Node.js 20.19+** and **Docker** (for the database).
 
@@ -243,6 +247,24 @@ the demo campaign and its three accounts.
 **New here? Follow the [demo guide](DEMO.md)**: a 10-minute solo tour, then a multiplayer session as Game Master and players.
 
 Want to add an alien, an enemy or a whole campaign? See the [content guide](docs/content-guide.md).
+
+### Option C: deploy to Vercel + Neon (what the live site uses)
+
+Vercel runs the website as serverless functions, which cannot hold Socket.IO connections. With
+`REALTIME_MODE=polling` the browser instead fetches new campaign events from `/api/campaigns/<id>/events` every two
+seconds (ten when the tab is hidden). Same services, same permission checks and the same sequence-numbered log, so
+nothing is lost; only latency changes. Presence comes from recent polls.
+
+1. Create a Vercel project with **Root Directory** `apps/web` (settings live in `apps/web/vercel.json`: install and
+   build from the monorepo root, run migrations during the build, Frankfurt region).
+2. Add a Postgres database, for example Neon from the Vercel Marketplace. It provides `DATABASE_URL` (pooled, used at
+   runtime) and `DATABASE_URL_UNPOOLED` (used for migrations).
+3. Set `AUTH_SECRET` (a long random string), `AUTH_TRUST_HOST=true` and `REALTIME_MODE=polling`.
+4. Deploy. To add the demo campaign, run `npm run db:seed` locally with `DATABASE_URL` pointing at the production
+   database and `SEED_DEMO_PASSWORD` set.
+
+To keep instant Socket.IO updates instead, host `apps/server` on any always-on Node host, leave `REALTIME_MODE` unset
+and point `NEXT_PUBLIC_REALTIME_URL` / `REALTIME_INTERNAL_URL` at it.
 
 ### Useful commands
 
@@ -281,7 +303,7 @@ npm run db:up && npm test
 ```text
 .
 ├── apps/
-│   ├── web/                  # Next.js app — UI, server actions, auth, API routes
+│   ├── web/                  # Next.js app: UI, server actions, auth, API routes
 │   │   ├── src/app/          #   pages: landing, (auth)/login|register, (app)/dashboard, api/*
 │   │   ├── src/components/   #   small reusable UI components
 │   │   ├── src/server/       #   application logic (auth services, session guard)
@@ -321,7 +343,7 @@ The full design blueprint lives in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md).
 
 ## 🤝 Contributing
 
-Contributions are welcome — new mechanics, content, tests and docs. Start with
+Contributions are welcome: new mechanics, content, tests and docs. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md): run `npm run typecheck` and `npm test`, keep game rules out of the
 UI, validate every input on the server, and add tests with every change.
 

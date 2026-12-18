@@ -3,7 +3,7 @@ import { scriptedRng } from "@omnitrix/dice";
 import { createTestPrisma, makeUser, resetDatabase } from "../tests/db";
 import {
   INVITE_TTL_MS, appendEvent, chooseCharacter, createCampaign, deleteCampaign, eventsSince, getCampaign, inviteByUsername, listMyCampaigns,
-  listMyInvites, postChat, postRoll, removeMember, respondToInvite, revokeInvite, signRealtimeToken, verifyRealtimeToken,
+  listMyInvites, messageRateLimited, postChat, postRoll, removeMember, respondToInvite, revokeInvite, signRealtimeToken, touchPresence, verifyRealtimeToken,
 } from "./index";
 
 const prisma = createTestPrisma();
@@ -133,5 +133,20 @@ describe("realtime tokens", () => {
     expect(verifyRealtimeToken(`${forged}.${mac}`, "secret-a")).toBeNull();
     expect(verifyRealtimeToken(`${body}`, "secret-a")).toBeNull();
     expect(verifyRealtimeToken(42, "secret-a")).toBeNull();
+  });
+});
+
+describe("polling mode", () => {
+  it("tracks presence from recent polls and limits message floods", async () => {
+    const { gm, ben, id } = await table();
+    await join(id, gm.id, ben);
+    expect((await touchPresence(prisma, id, gm.id)).map((u) => u.username)).toEqual(["Grandpa_Max"]);
+    expect((await touchPresence(prisma, id, ben.id)).map((u) => u.username)).toEqual(["ben10", "Grandpa_Max"]);
+    expect((await touchPresence(prisma, id, ben.id, new Date(Date.now() + 20_000))).map((u) => u.username)).toEqual(["ben10"]);
+    for (let i = 0; i < 7; i++) await postChat(prisma, ben.id, id, `m${i}`);
+    expect(await messageRateLimited(prisma, id, ben.id)).toBe(false);
+    await postRoll(prisma, ben.id, id, "1d6");
+    expect(await messageRateLimited(prisma, id, ben.id)).toBe(true);
+    expect(await messageRateLimited(prisma, id, gm.id)).toBe(false);
   });
 });
