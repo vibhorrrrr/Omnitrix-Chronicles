@@ -101,7 +101,7 @@ export default async function CharacterSheetPage({ params }: { params: Promise<{
                   {a.alien.abilities.map((ab) => (
                     <li key={ab.id} className="flex justify-between gap-3">
                       <span className={ab.unlockLevel > Math.max(1, a.level) ? "text-muted line-through" : ""}>{ab.name}</span>
-                      <span className="font-mono text-xs text-muted">{ab.dice ?? "—"} · {ab.energyCost}⚡{ab.cooldown ? ` · cd ${ab.cooldown}` : ""}</span>
+                      <span className="font-mono text-xs text-muted">{ab.dice ?? "no roll"} · {ab.energyCost}⚡{ab.cooldown ? ` · cd ${ab.cooldown}` : ""}</span>
                     </li>
                   ))}
                 </ul>

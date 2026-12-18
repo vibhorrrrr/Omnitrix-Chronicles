@@ -5,7 +5,7 @@
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/health` | none | `200 {"status":"ok","database":"ok"}` or `503` when the database is unreachable |
-| GET/POST | `/api/auth/*` | — | Auth.js endpoints (session, csrf, credentials callback, signout) |
+| GET/POST | `/api/auth/*` | none | Auth.js endpoints (session, csrf, credentials callback, signout) |
 
 ## Server actions (`apps/web/src/server/auth/actions.ts`)
 

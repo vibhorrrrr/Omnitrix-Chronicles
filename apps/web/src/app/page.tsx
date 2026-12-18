@@ -4,7 +4,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 
 const PILLARS = [
   { title: "Transform", body: "Collect alien DNA, unlock forms and choose the right transformation for every encounter." },
-  { title: "Roll", body: "Server-side dice decide skill checks, initiative and damage — visible to the whole party." },
+  { title: "Roll", body: "Server-side dice decide skill checks, initiative and damage, and every roll is visible to the whole party." },
   { title: "Tell the story", body: "A Game Master narrates, spawns enemies and shapes a campaign you play together." },
 ];
 
@@ -20,7 +20,7 @@ export default function LandingPage() {
         </h1>
         <p className="mt-6 max-w-xl text-lg text-muted">
           Omnitrix Chronicles is a browser-based, turn-based RPG where your party explores campaigns, fights enemies and
-          unlocks alien transformations — run by a Game Master, resolved by an authoritative server.
+          unlocks alien transformations. A Game Master runs the story; the server resolves every rule.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/register" className={buttonVariants({ size: "lg" })}>
