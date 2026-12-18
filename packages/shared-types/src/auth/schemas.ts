@@ -33,7 +33,7 @@ export const registerInputSchema = z.object({
 });
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 
-/** Login validates shape only — never reveal password rules on login. */
+/** Login validates shape only: never reveal password rules on login. */
 export const loginInputSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Password is required").max(PASSWORD_MAX),

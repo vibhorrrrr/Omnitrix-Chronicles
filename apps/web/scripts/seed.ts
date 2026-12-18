@@ -20,7 +20,7 @@ if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 async function main(): Promise<void> {
   const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_USERNAME: username, SEED_ADMIN_PASSWORD: password } = process.env;
   if (!email || !username || !password) {
-    console.log("Seed: SEED_ADMIN_EMAIL / SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD not set — skipping admin account.");
+    console.log("Seed: SEED_ADMIN_EMAIL / SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD not set, skipping admin account.");
   } else {
     const { user, created } = await ensureAdmin(getPrisma(), { email, username, password });
     console.log(`Seed: admin ${user.email} ${created ? "created" : "already existed (role ensured)"}.`);
@@ -28,7 +28,7 @@ async function main(): Promise<void> {
 
   const demoPassword = process.env.SEED_DEMO_PASSWORD;
   if (!demoPassword) {
-    console.log("Seed: SEED_DEMO_PASSWORD not set — skipping the demo campaign.");
+    console.log("Seed: SEED_DEMO_PASSWORD not set, skipping the demo campaign.");
     return;
   }
   if (process.argv.includes("--reset-demo")) console.log(`Seed: removed ${await resetDemo(getPrisma())} demo accounts and their campaign.`);
