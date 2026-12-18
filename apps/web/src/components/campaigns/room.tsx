@@ -22,7 +22,11 @@ function merge(list: CampaignEventView[], incoming: CampaignEventView[]) {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 }
 
-export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { campaignId: string; me: User; token: string; url: string; initialEvents: CampaignEventView[] }) {
+/**
+ * Live table. With `url` it uses the Socket.IO server; with `url = null`
+ * (serverless deployments) it polls the HTTP events endpoint instead.
+ */
+export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { campaignId: string; me: User; token: string; url: string | null; initialEvents: CampaignEventView[] }) {
   const [events, setEvents] = useState(initialEvents);
   const [online, setOnline] = useState<User[]>([]);
   const [status, setStatus] = useState<Status>("connecting");
@@ -39,7 +43,48 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
     bottom.current?.scrollIntoView({ block: "end" });
   }, [events]);
 
+  // Polling transport.
   useEffect(() => {
+    if (url) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        let more = true;
+        while (more && !stopped) {
+          const res = await fetch(`/api/campaigns/${campaignId}/events?after=${lastSeq.current}`, { cache: "no-store" });
+          const r = (await res.json()) as SyncReply;
+          if (!r.ok) {
+            setStatus("offline");
+            setError(res.status === 401 ? "Your session expired. Reload the page." : (r.error ?? "Could not load the table."));
+            break;
+          }
+          setStatus("live");
+          setError(null);
+          setOnline(r.online ?? []);
+          const got = r.events ?? [];
+          if (got.length) {
+            lastSeq.current = got.at(-1)!.seq;
+            setEvents((list) => merge(list, got));
+            if (got.some((e) => e.type !== "chat" && e.type !== "dice")) router.refresh();
+          }
+          more = Boolean(r.hasMore);
+        }
+      } catch {
+        setStatus("reconnecting");
+      }
+      if (!stopped) timer = setTimeout(poll, document.hidden ? 10_000 : 2_000);
+    }
+    void poll();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [campaignId, url, router]);
+
+  // Socket.IO transport.
+  useEffect(() => {
+    if (!url) return;
     const socket = io(url, { auth: { token }, transports: ["websocket", "polling"] });
     socketRef.current = socket;
 
@@ -84,6 +129,19 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
   }, [campaignId, token, url, router]);
 
   async function send(ev: "chat" | "roll", payload: object) {
+    if (!url) {
+      try {
+        const res = await fetch(`/api/campaigns/${campaignId}/events`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: ev, ...payload }) });
+        const r = (await res.json()) as { ok: boolean; error?: string; event?: CampaignEventView };
+        if (!r.ok) return setError(r.error ?? "Something went wrong.");
+        setError(null);
+        if (r.event) setEvents((list) => merge(list, [r.event!]));
+        if (ev === "chat") setText("");
+      } catch {
+        setError("Could not reach the server. Try again.");
+      }
+      return;
+    }
     const socket = socketRef.current;
     if (!socket?.connected) return setError("Not connected yet.");
     try {

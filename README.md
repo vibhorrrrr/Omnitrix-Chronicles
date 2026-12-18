@@ -8,12 +8,16 @@ Think **Dungeons & Dragons** meets **Ben 10** — an unofficial, fan-made RPG pl
 
 ![Status](https://img.shields.io/badge/status-all%206%20phases%20complete-22d3ee)
 [![CI](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/Omnitrix-Chronicles/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-118%20passing%20%2B%209--step%20E2E-4ade80)
+![Tests](https://img.shields.io/badge/tests-119%20passing%20%2B%209--step%20E2E-4ade80)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+### [▶ Play it live](https://omnitrix-chronicles.vercel.app) · [Demo guide](DEMO.md)
+
+Create an account, build a hero, and invite your friends to a campaign by username.
 
 <img src="docs/screenshots/landing.png" alt="Landing page" width="900" />
 
@@ -243,6 +247,24 @@ the demo campaign and its three accounts.
 **New here? Follow the [demo guide](DEMO.md)**: a 10-minute solo tour, then a multiplayer session as Game Master and players.
 
 Want to add an alien, an enemy or a whole campaign? See the [content guide](docs/content-guide.md).
+
+### Option C: deploy to Vercel + Neon (what the live site uses)
+
+Vercel runs the website as serverless functions, which cannot hold Socket.IO connections. With
+`REALTIME_MODE=polling` the browser instead fetches new campaign events from `/api/campaigns/<id>/events` every two
+seconds (ten when the tab is hidden). Same services, same permission checks and the same sequence-numbered log, so
+nothing is lost; only latency changes. Presence comes from recent polls.
+
+1. Create a Vercel project with **Root Directory** `apps/web` (settings live in `apps/web/vercel.json`: install and
+   build from the monorepo root, run migrations during the build, Frankfurt region).
+2. Add a Postgres database, for example Neon from the Vercel Marketplace. It provides `DATABASE_URL` (pooled, used at
+   runtime) and `DATABASE_URL_UNPOOLED` (used for migrations).
+3. Set `AUTH_SECRET` (a long random string), `AUTH_TRUST_HOST=true` and `REALTIME_MODE=polling`.
+4. Deploy. To add the demo campaign, run `npm run db:seed` locally with `DATABASE_URL` pointing at the production
+   database and `SEED_DEMO_PASSWORD` set.
+
+To keep instant Socket.IO updates instead, host `apps/server` on any always-on Node host, leave `REALTIME_MODE` unset
+and point `NEXT_PUBLIC_REALTIME_URL` / `REALTIME_INTERNAL_URL` at it.
 
 ### Useful commands
 
