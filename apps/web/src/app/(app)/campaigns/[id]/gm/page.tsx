@@ -40,7 +40,7 @@ export default async function GmPage({ params }: { params: Promise<{ id: string 
       <section aria-labelledby="party" className="space-y-3">
         <h2 id="party" className="font-display text-lg font-semibold">Party</h2>
         {party.length === 0 ? <Card><CardDescription>Players choose a character in the lobby; their sheets appear here.</CardDescription></Card> : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
             {party.map(({ user: u, character: c }) => {
               const form = c.activeAlienId ? ALIENS.find((a) => a.id === c.activeAlienId) : null;
               return (
