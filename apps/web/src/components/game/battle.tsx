@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { current, type Action, type CombatState } from "@omnitrix/combat";
 import type { Alien } from "@omnitrix/shared-types";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
 import { combatAction, startCombatAction } from "@/server/game/actions";
 import { cn } from "@/lib/utils";
 import { AlienDial, FunctionKeys } from "./alien-dial";
@@ -13,22 +12,39 @@ import { Arena, CHAMFER, CHAMFER_SM, CombatKeyframes, fxFromEvents, type Fx, typ
 import { CombatLog } from "./combat-log";
 import { TransformSequence, type TransformCue } from "./transform-sequence";
 
+const DIFFICULTY_PIPS: Record<string, number> = { easy: 1, normal: 2, medium: 2, hard: 3, boss: 4, heroic: 4 };
+
 export function EncounterPicker({ characterId, encounters }: { characterId: string; encounters: { id: string; name: string; description: string; difficulty: string; locked: boolean; minLevel: number }[] }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {encounters.map((e) => (
-        <Card key={e.id} className={cn(e.locked && "opacity-60")}>
-          <div className="flex items-center justify-between"><CardTitle>{e.name}</CardTitle><span className="text-xs uppercase tracking-wider text-muted">{e.difficulty}</span></div>
-          <p className="mt-2 text-sm text-muted">{e.description}</p>
-          <Button className="mt-4" size="sm" disabled={e.locked || pending} onClick={() => start(async () => { const r = await startCombatAction(characterId, e.id); if (r.error) setError(r.error); router.refresh(); })}>
-            {e.locked ? `Unlocks at level ${e.minLevel}` : "Start fight"}
-          </Button>
-        </Card>
-      ))}
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {encounters.map((e, i) => {
+        const pips = DIFFICULTY_PIPS[e.difficulty.toLowerCase()] ?? 2;
+        return (
+          <article key={e.id} className={cn("bezel flex flex-col border border-line bg-panel p-5 transition-colors", e.locked ? "opacity-60" : "hover:border-phosphor/60")}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="readout text-muted">Mission {String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-1 font-display text-lg font-bold leading-tight text-ink">{e.name}</h3>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className="flex justify-end gap-1" aria-hidden>
+                  {[1, 2, 3, 4].map((n) => <span key={n} className={cn("h-3 w-1.5", n <= pips ? (pips >= 3 ? "bg-danger" : "bg-amber") : "bg-line")} />)}
+                </div>
+                <p className="readout mt-1 text-muted">{e.difficulty}</p>
+              </div>
+            </div>
+            <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{e.description}</p>
+            <Button className="mt-4 self-start" size="sm" variant={e.locked ? "secondary" : "primary"} disabled={e.locked || pending}
+              onClick={() => start(async () => { const r = await startCombatAction(characterId, e.id); if (r.error) setError(r.error); router.refresh(); })}>
+              {e.locked ? `Locked · level ${e.minLevel}` : pending ? "Deploying…" : "Start fight"}
+            </Button>
+          </article>
+        );
+      })}
+      {error && <p className="text-sm text-danger sm:col-span-2" role="alert">{error}</p>}
     </div>
   );
 }
