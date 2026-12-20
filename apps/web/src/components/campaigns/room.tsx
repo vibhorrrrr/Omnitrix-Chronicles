@@ -7,6 +7,8 @@ import type { CampaignEventView } from "@omnitrix/campaigns";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DiceTray } from "@/components/game/dice";
+import { guessSides, naturalCritical, sidesFromNotation } from "@/components/game/dice-notation";
 import { cn } from "@/lib/utils";
 
 type User = { id: string; username: string };
@@ -20,6 +22,32 @@ function merge(list: CampaignEventView[], incoming: CampaignEventView[]) {
   const bySeq = new Map(list.map((e) => [e.seq, e]));
   for (const e of incoming) bySeq.set(e.seq, e);
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
+}
+
+/** A server dice event rendered as a 3D tray. Values come only from the payload. */
+function DiceEvent({ e, animate }: { e: CampaignEventView; animate: boolean }) {
+  const values = Array.isArray(e.payload.dice) ? (e.payload.dice as unknown[]).map(Number) : [];
+  const notation = String(e.payload.notation ?? "");
+  const sides = sidesFromNotation(notation) ?? guessSides(values);
+  const dice = values.map((value) => ({ sides, value }));
+  const total = Number(e.payload.total);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span>
+        <span className="font-semibold">{e.author?.username ?? "unknown"}</span> rolled{e.payload.label ? ` ${String(e.payload.label)}` : ""}{" "}
+        <span className="font-mono text-muted">{notation}</span>
+      </span>
+      <DiceTray
+        dice={dice}
+        bonus={Number(e.payload.bonus) || 0}
+        total={Number.isFinite(total) ? total : undefined}
+        critical={naturalCritical(dice)}
+        animate={animate}
+        size="md"
+        label={e.payload.label ? String(e.payload.label) : undefined}
+      />
+    </div>
+  );
 }
 
 /**
@@ -37,6 +65,8 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
   const socketRef = useRef<Socket | null>(null);
   const lastSeq = useRef(initialEvents.at(-1)?.seq ?? 0);
   const bottom = useRef<HTMLDivElement>(null);
+  // Events already on the page at load render settled; only live arrivals tumble.
+  const [loadedSeqs] = useState(() => new Set(initialEvents.map((e) => e.seq)));
 
   useEffect(() => {
     lastSeq.current = events.at(-1)?.seq ?? lastSeq.current;
@@ -179,14 +209,7 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
             {e.type === "narration" && (<>{e.payload.speaker ? <span className="not-italic font-semibold text-cyan">{String(e.payload.speaker)}: </span> : null}<span className="whitespace-pre-wrap">{String(e.payload.text)}</span></>)}
             {(e.type === "quest" || e.type === "combat" || e.type === "reward") && String(e.payload.text)}
             {e.type === "chat" && (<><span className="font-semibold">{e.author?.username ?? "unknown"}</span> <span className="whitespace-pre-wrap break-words">{String(e.payload.text)}</span></>)}
-            {e.type === "dice" && (
-              <>
-                <span className="font-semibold">{e.author?.username ?? "unknown"}</span> rolled{e.payload.label ? ` ${String(e.payload.label)}` : ""}{" "}
-                <span className="font-mono">{String(e.payload.notation)}</span>:{" "}
-                <span className="font-mono text-muted">[{(e.payload.dice as number[]).join(", ")}]{Number(e.payload.bonus) ? (Number(e.payload.bonus) > 0 ? `+${e.payload.bonus}` : String(e.payload.bonus)) : ""}</span>{" "}
-                = <span className="font-display text-base font-bold text-cyan">{String(e.payload.total)}</span>
-              </>
-            )}
+            {e.type === "dice" && <DiceEvent e={e} animate={!loadedSeqs.has(e.seq)} />}
           </li>
         ))}
         <div ref={bottom} />
@@ -201,7 +224,7 @@ export function CampaignRoom({ campaignId, me, token, url, initialEvents }: { ca
       <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); void send("roll", { notation }); }}>
         <Input aria-label="Dice notation" className="w-28 font-mono" value={notation} onChange={(e) => setNotation(e.target.value)} />
         <Button type="submit" variant="secondary" disabled={status !== "live"}>Roll</Button>
-        {QUICK.map((q) => <Button key={q} type="button" size="sm" variant="ghost" disabled={status !== "live"} onClick={() => void send("roll", { notation: q })}>{q}</Button>)}
+        {QUICK.map((q) => <Button key={q} type="button" size="sm" variant="ghost" className="rounded-none border border-line font-mono text-xs tracking-wide" disabled={status !== "live"} onClick={() => void send("roll", { notation: q })}>{q}</Button>)}
       </form>
     </Card>
   );

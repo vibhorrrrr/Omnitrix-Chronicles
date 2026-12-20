@@ -4,13 +4,30 @@ import { cn } from "@/lib/utils";
 
 const LABEL: Record<(typeof STAT_KEYS)[number], string> = { strength: "Strength", agility: "Agility", intelligence: "Intelligence", defence: "Defence", luck: "Luck" };
 
-export function Meter({ label, value, max, tone }: { label: string; value: number; max: number; tone: "plasma" | "cyan" | "danger" }) {
+const METER_FILL: Record<MeterTone, string> = {
+  plasma: "bg-plasma",
+  cyan: "bg-cyan",
+  danger: "bg-danger",
+  phosphor: "bg-[var(--color-phosphor,#7dff6a)]",
+  amber: "bg-[var(--color-amber,#ffb547)]",
+};
+
+export type MeterTone = "plasma" | "cyan" | "danger" | "phosphor" | "amber";
+
+/** Hard-edged device gauge. `compact` drops to a thin bar with the value inline (combat contacts). */
+export function Meter({ label, value, max, tone, compact = false }: { label: string; value: number; max: number; tone: MeterTone; compact?: boolean }) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
+  const low = pct > 0 && pct <= 25;
   return (
     <div>
-      <div className="flex justify-between text-xs"><span className="text-muted">{label}</span><span className="font-mono">{value} / {max}</span></div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-panel-raised" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-        <div className={cn("h-full rounded-full transition-[width] duration-500", tone === "plasma" ? "bg-plasma" : tone === "cyan" ? "bg-cyan" : "bg-danger")} style={{ width: `${pct}%` }} />
+      <div className={cn("flex justify-between", compact ? "text-[10px] uppercase tracking-wider" : "text-xs")}>
+        <span className="text-muted">{label}</span>
+        <span className={cn("font-mono tabular-nums", low && "text-danger")}>{value}{compact ? "" : " "}/{compact ? "" : " "}{max}</span>
+      </div>
+      <div className={cn("relative overflow-hidden border border-line bg-void/70", compact ? "mt-0.5 h-1.5" : "mt-1 h-2")} role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
+        <div className={cn("h-full transition-[width] duration-500 ease-out", METER_FILL[tone])} style={{ width: `${pct}%` }} />
+        {/* segment ticks */}
+        <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),rgb(7_11_22/0.7)_calc(10%-1px),rgb(7_11_22/0.7)_10%)]" />
       </div>
     </div>
   );
