@@ -118,7 +118,7 @@ export function Battle({ characterId, id, state, aliens, items, meFighterId, onA
     : myTurn ? <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-phosphor,#7dff6a)] animate-[bt-pulse_1.6s_ease-in-out_infinite]">your move</span> : null;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 2xl:grid-cols-[minmax(0,1fr)_420px]">
       <CombatKeyframes />
       <div className="min-w-0 space-y-4">
         <Arena state={state} aliens={aliens} meId={me?.id ?? null} actingId={acting?.id} over={over} target={t} onTarget={setTarget}
