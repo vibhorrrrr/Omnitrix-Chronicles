@@ -24,7 +24,7 @@ export async function SiteHeader() {
       {/* Phosphor seam along the device's top edge. */}
       <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-phosphor/40 to-transparent" />
       {/* Phones: logo row, then a horizontally scrollable nav row. Wider: one 64px bar. */}
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 sm:h-16 sm:flex-nowrap sm:py-0">
         <div className="flex min-w-0 items-center gap-4">
           <Logo />
           <span className="readout hidden items-center gap-2 border-l border-line pl-4 text-muted md:flex">

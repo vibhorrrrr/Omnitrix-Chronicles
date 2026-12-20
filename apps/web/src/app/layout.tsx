@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${inter.variable} ${chakra.variable} ${jetbrains.variable}`}>
       <body>
         <SiteHeader />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">{children}</main>
+        <main className="wrap pb-16">{children}</main>
       </body>
     </html>
   );
