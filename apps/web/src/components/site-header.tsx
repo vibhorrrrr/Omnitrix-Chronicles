@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
+import { NavLink } from "@/components/nav-link";
 import { Logo } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -38,9 +39,9 @@ export async function SiteHeader() {
           {session?.user ? (
             <>
               {NAV.map((item) => (
-                <Link key={item.href} href={item.href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                <NavLink key={item.href} href={item.href}>
                   {item.label}
-                </Link>
+                </NavLink>
               ))}
               <form action={signOutAction} className="ml-auto shrink-0 sm:ml-2">
                 <Button variant="secondary" size="sm" type="submit">
