@@ -56,6 +56,7 @@ Omnitrix. In the middle of a fight you can slam it and become **Heatblast**, **F
 - 🎲 **Fair dice**: every roll happens on the server, so nobody can cheat, and everyone sees the result.
 - 👽 **Transform**: unlock alien forms and choose the right one for each situation.
 - 📜 **Tell a story together**: quests, enemies and narration controlled by the Game Master.
+- 🛰️ **Field-device interface**: 3D dice that tumble live for the whole table, a combat arena with floating hits and crits, a DNA dial for choosing aliens and a transformation sequence.
 - 🧩 **Built for the community**: new aliens, enemies and quests are plain data files anyone can add.
 
 > **Current stage:** all six phases are complete and the game is [live](https://omnitrix-chronicles.vercel.app): characters
@@ -69,7 +70,7 @@ All taken from the bundled demo campaign, played by three demo accounts. Try it 
 
 ### Play together
 
-| Campaign lobby: live table chat, NPC narration, dice, quests | Group encounter: initiative order, party vs. enemies, dice log |
+| Campaign lobby: live table chat, NPC narration, 3D dice, quests | Group encounter: turn order, party vs. enemies, dice log |
 |---|---|
 | <img src="docs/screenshots/campaign-lobby.png" width="440" alt="Campaign lobby with live chat, NPC narration, dice roll and quest updates" /> | <img src="docs/screenshots/group-encounter.png" width="440" alt="Group encounter with two heroes fighting street thugs" /> |
 
@@ -83,7 +84,7 @@ All taken from the bundled demo campaign, played by three demo accounts. Try it 
 
 | Character sheet and Omnitrix | Solo combat as Heatblast |
 |---|---|
-| <img src="docs/screenshots/character-sheet.png" width="440" alt="Character sheet with vitals, attributes and aliens" /> | <img src="docs/screenshots/solo-combat.png" width="440" alt="Solo fight transformed into Heatblast" /> |
+| <img src="docs/screenshots/character-sheet.png" width="440" alt="Character sheet with vitals, attributes and aliens" /> | <img src="docs/screenshots/solo-combat.png" width="440" alt="Solo fight transformed into Heatblast, with function keys and the combat log" /> |
 
 | Alien database | Dashboard |
 |---|---|
